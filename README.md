@@ -30,7 +30,7 @@ Provider dan model setiap agent bisa diubah di Admin Panel → Manage Agents. Ji
 Tidak ada "API key Dimas" atau "API key Raka". Key disimpan per provider (Anthropic, OpenAI, Gemini, Groq, OpenRouter), lalu setiap agent memakai key dari provider yang dipilih. Ada dua cara mengisinya:
 
 1. Environment variable: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`.
-2. Admin Panel → API Configuration. Key dienkripsi AES-256-GCM (dari `AUTH_SECRET`) sebelum disimpan, lalu hanya ditampilkan dalam bentuk tersamar.
+2. Admin Panel → API Configuration. Key dienkripsi AES-256-GCM memakai `ENCRYPTION_KEY` sebelum disimpan ke database, lalu hanya ditampilkan dalam bentuk tersamar.
 
 API key tidak pernah dikirim ke browser.
 
@@ -50,6 +50,7 @@ Isi `.env`:
 ```env
 DATABASE_URL=postgres://...            # connection string Neon
 AUTH_SECRET=...                         # openssl rand -base64 48
+ENCRYPTION_KEY=...                      # openssl rand -hex 32 (enkripsi API key di database)
 ADMIN_USERNAME=OLPI STORE
 ADMIN_INITIAL_PASSWORD=AYAKA12          # hanya untuk login pertama
 APP_URL=http://localhost:3000
@@ -88,12 +89,13 @@ Build untuk produksi: `npm run build && npm start`.
 - Maintenance mode ditegakkan di backend: API user mengembalikan `503 MAINTENANCE`, dashboard dialihkan ke `/maintenance`, landing page tetap bisa dibuka, dan admin tetap bisa masuk.
 - Upload ZIP: perlindungan ZIP-Slip (`../`, path absolut), batas jumlah file dan ukuran ekstraksi (anti zip-bomb), daftar ekstensi berbahaya, serta tidak ada kode dari upload yang dieksekusi.
 - Pengecekan URL oleh Dimas memiliki proteksi SSRF (IP privat/lokal diblokir).
+- `ENCRYPTION_KEY` (minimal 32 karakter; format hex 64 karakter, base64 32 byte, atau passphrase panjang) dipakai khusus untuk enkripsi API key, terpisah dari `AUTH_SECRET` (sesi). Jangan mengganti `ENCRYPTION_KEY` setelah ada API key tersimpan, karena key lama tidak bisa didekripsi lagi dan harus disimpan ulang di Admin Panel. Jika `ENCRYPTION_KEY` kosong, aplikasi memakai `AUTH_SECRET` sebagai cadangan; key yang disimpan sebelum `ENCRYPTION_KEY` diisi tetap bisa dibaca.
 - `.env` ada di `.gitignore`. Jangan pernah commit secret asli.
 
 ## Deploy ke Vercel
 
 1. Import repo ini di [vercel.com/new](https://vercel.com/new).
-2. Isi Environment Variables: `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_USERNAME`, `ADMIN_INITIAL_PASSWORD`, `APP_URL` (domain Vercel kamu), dan API key provider (opsional).
+2. Isi Environment Variables: `DATABASE_URL`, `AUTH_SECRET`, `ENCRYPTION_KEY`, `ADMIN_USERNAME`, `ADMIN_INITIAL_PASSWORD`, `APP_URL` (domain Vercel kamu), dan API key provider (opsional).
 3. Deploy. Jalankan `npm run db:push` sekali dari komputer lokal dengan `DATABASE_URL` Neon yang sama.
 4. `vercel.json` sudah disertakan (region `sin1` Singapura, dekat Neon `ap-southeast-1`, header keamanan, dan batas durasi fungsi). Route chat memakai `maxDuration = 300`. Paket Hobby Vercel dibatasi lebih pendek, jadi jawaban panjang bisa terpotong. Gunakan paket Pro jika perlu.
 5. Jangan isi `STORAGE_PATH` di Vercel, karena file disimpan di PostgreSQL.
