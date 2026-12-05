@@ -19,10 +19,10 @@ export async function bootstrapAdmin(client) {
   }
   const passwordHash = await hash(password, { algorithm: 2, memoryCost: 19456, timeCost: 2, parallelism: 1 });
   await client.query(
-    `INSERT INTO users (username, name, password_hash, role, must_change_password) VALUES ($1, $1, $2, 'ADMIN', TRUE)`,
-    [username, passwordHash],
+    `INSERT INTO users (username, name, password_hash, role, must_change_password) VALUES ($1, $1, $2, 'ADMIN', $3)`,
+    [username, passwordHash, process.env.ADMIN_REQUIRE_PASSWORD_CHANGE === "true"],
   );
-  console.log(`✔ admin "${username}" created (password change required on first login)`);
+  console.log(`✔ admin "${username}" created`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

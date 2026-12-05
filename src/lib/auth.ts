@@ -116,8 +116,8 @@ export async function ensureBootstrapAdmin(identifier: string) {
   const exists = await one(`SELECT id FROM users WHERE lower(username) = lower($1)`, [username]);
   if (exists) return;
   await query(
-    `INSERT INTO users (username, name, password_hash, role, must_change_password) VALUES ($1, $1, $2, 'ADMIN', TRUE)
+    `INSERT INTO users (username, name, password_hash, role, must_change_password) VALUES ($1, $1, $2, 'ADMIN', $3)
      ON CONFLICT DO NOTHING`,
-    [username, await hashPassword(password)],
+    [username, await hashPassword(password), process.env.ADMIN_REQUIRE_PASSWORD_CHANGE === "true"],
   );
 }

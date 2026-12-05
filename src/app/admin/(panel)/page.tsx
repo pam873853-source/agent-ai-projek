@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, Bot, Cpu, ListChecks, Users, Zap, Wifi } from "lucide-react";
 import { Badge, Card, Skeleton } from "@/components/ui/primitives";
 import { SystemPill } from "@/components/layout/Topbar";
+import { MaintenanceToggle } from "@/components/admin/MaintenanceToggle";
 import { api, timeAgo } from "@/lib/client";
 
 export default function AdminOverview() {
   const [d, setD] = useState<any>(null);
-  useEffect(() => { const l = () => api("/api/admin/overview").then(setD).catch(() => {}); l(); const id = setInterval(l, 10000); return () => clearInterval(id); }, []);
+  const load = () => api("/api/admin/overview").then(setD).catch(() => {});
+  useEffect(() => { load(); const id = setInterval(load, 10000); return () => clearInterval(id); }, []);
   if (!d) return <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>;
   const c = d.counts;
   const cards = [
@@ -20,6 +22,7 @@ export default function AdminOverview() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-semibold tracking-tight">Admin Overview</h1><SystemPill status={d.system} connected /></div>
+      <MaintenanceToggle onChange={load} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((x) => <Card key={x.l} className="p-4"><x.i className="size-4 text-muted" /><p className="mt-3 text-2xl font-semibold tabular-nums">{x.v}</p><p className="text-xs text-muted">{x.l}</p></Card>)}
       </div>

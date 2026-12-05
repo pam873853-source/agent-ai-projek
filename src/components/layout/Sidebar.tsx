@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, Bot, Gauge, FolderKanban, FolderTree, History, LayoutDashboard, MessagesSquare, Settings, ShieldCheck, X } from "lucide-react";
 import clsx from "clsx";
 import { Logo } from "@/components/ui/logo";
+import { GithubIcon, WhatsappIcon } from "@/components/ui/SocialIcons";
+import { SITE } from "@/config/site";
 
 export const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -20,11 +22,12 @@ export const NAV = [
 
 function NavList({ isAdmin, onNavigate }: { isAdmin: boolean; onNavigate?: () => void }) {
   const path = usePathname();
-  const items = isAdmin ? [...NAV, { href: "/admin", label: "Admin Panel", icon: ShieldCheck }] : NAV;
+  // Admin Panel selalu tampil; pengguna non-admin diarahkan ke halaman login admin.
+  const items = [...NAV, { href: isAdmin ? "/admin" : "/admin/login", label: "Admin Panel", icon: ShieldCheck }];
   return (
     <nav className="flex flex-col gap-0.5">
       {items.map((n) => {
-        const active = path === n.href || path.startsWith(n.href + "/");
+        const active = n.href.startsWith("/admin") ? path.startsWith("/admin") : path === n.href || path.startsWith(n.href + "/");
         return (
           <Link key={n.href} href={n.href} onClick={onNavigate}
             className={clsx("focus-ring group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
@@ -38,13 +41,24 @@ function NavList({ isAdmin, onNavigate }: { isAdmin: boolean; onNavigate?: () =>
   );
 }
 
+function SocialLinks() {
+  const cls = "focus-ring flex h-9 items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-card/60 hover:text-fg";
+  return (
+    <div className="mt-auto space-y-0.5 border-t border-line pt-3">
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer" className={cls}><GithubIcon className="size-4 shrink-0" />GitHub</a>
+      <a href={SITE.whatsappChannel} target="_blank" rel="noopener noreferrer" className={cls}><WhatsappIcon className="size-4 shrink-0" />Saluran WhatsApp</a>
+    </div>
+  );
+}
+
 export function Sidebar({ isAdmin, open, onClose }: { isAdmin: boolean; open: boolean; onClose: () => void }) {
   return (
     <>
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-sidebar px-3 py-4 lg:flex">
         <div className="mb-6 px-2"><Logo href="/dashboard" /></div>
-        <NavList isAdmin={isAdmin} />
-        <p className="mt-auto px-3 font-mono text-[10px] tracking-widest text-dim">AGENT AI · v1.0</p>
+        <div className="min-h-0 flex-1 overflow-y-auto"><NavList isAdmin={isAdmin} /></div>
+        <SocialLinks />
+        <p className="mt-3 px-3 font-mono text-[10px] tracking-widest text-dim">AGENT AI · v1.0</p>
       </aside>
       <AnimatePresence>
         {open && (
@@ -56,7 +70,8 @@ export function Sidebar({ isAdmin, open, onClose }: { isAdmin: boolean; open: bo
                 <Logo href="/dashboard" />
                 <button onClick={onClose} className="focus-ring grid size-10 place-items-center rounded-lg text-muted" aria-label="Tutup menu"><X className="size-5" /></button>
               </div>
-              <NavList isAdmin={isAdmin} onNavigate={onClose} />
+              <div className="min-h-0 flex-1 overflow-y-auto"><NavList isAdmin={isAdmin} onNavigate={onClose} /></div>
+              <SocialLinks />
             </motion.aside>
           </motion.div>
         )}
