@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, Bot, FolderKanban, FolderTree, History, LayoutDashboard, MessagesSquare, Settings, ShieldCheck, X } from "lucide-react";
+import { BookOpen, Bot, Gauge, FolderKanban, FolderTree, History, LayoutDashboard, MessagesSquare, Settings, ShieldCheck, X } from "lucide-react";
 import clsx from "clsx";
 import { Logo } from "@/components/ui/logo";
 
@@ -13,6 +13,7 @@ export const NAV = [
   { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/files", label: "File Manager", icon: FolderTree },
   { href: "/history", label: "Task History", icon: History },
+  { href: "/usage", label: "Statistik Token", icon: Gauge },
   { href: "/docs-app", label: "Documentation", icon: BookOpen },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

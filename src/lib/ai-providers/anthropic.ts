@@ -22,8 +22,11 @@ export async function generateAnthropic(p: GenerateParams, signal: AbortSignal):
     }),
   });
   if (!res.ok || !res.body) {
-    throw new ProviderError("anthropic", `Anthropic ${res.status}: ${await errorText(res)}`, res.status, res.status === 429 || res.status >= 500);
+    const msg = await errorText(res);
+    await p.onResponse?.(res.headers, res.status, msg);
+    throw new ProviderError("anthropic", `Anthropic ${res.status}: ${msg}`, res.status, res.status === 429 || res.status >= 500);
   }
+  await p.onResponse?.(res.headers, res.status);
   let text = "", inputTokens = 0, outputTokens = 0;
   for await (const data of readSse(res.body)) {
     let ev: any;

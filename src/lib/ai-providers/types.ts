@@ -14,6 +14,8 @@ export interface GenerateParams {
   timeoutMs: number;
   signal?: AbortSignal;
   onToken?: (text: string) => void;
+  /** Called with the raw HTTP response headers so real rate-limit numbers can be recorded. */
+  onResponse?: (headers: Headers, status: number, errorMessage?: string) => Promise<void>;
 }
 
 export interface GenerateResult { text: string; inputTokens: number; outputTokens: number }

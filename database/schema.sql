@@ -288,6 +288,24 @@ CREATE TABLE IF NOT EXISTS api_usage (
 CREATE INDEX IF NOT EXISTS api_usage_created_idx ON api_usage (created_at DESC);
 CREATE INDEX IF NOT EXISTS api_usage_provider_idx ON api_usage (provider, success);
 
+
+-- ---------------------------------------------------------------------
+-- 16. provider_rate_limits — latest REAL rate-limit numbers returned by each provider
+--     (parsed from response headers such as x-ratelimit-* / anthropic-ratelimit-*).
+--     One row per provider, overwritten on every API call.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS provider_rate_limits (
+  provider        TEXT PRIMARY KEY CHECK (provider IN ('anthropic', 'openai', 'gemini', 'groq', 'openrouter')),
+  model           TEXT,
+  status_code     INTEGER,
+  buckets         JSONB NOT NULL DEFAULT '[]',
+  retry_after_s   INTEGER,
+  quota           JSONB,
+  last_error      TEXT,
+  last_429_at     TIMESTAMPTZ,
+  captured_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- =====================================================================
 -- SEED DATA (safe to re-run)
 -- =====================================================================

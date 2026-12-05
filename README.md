@@ -84,6 +84,19 @@ Build untuk produksi: `npm run build && npm start`.
 - Pada login pertama (`/admin/login`), admin **wajib mengganti password**. Sebelum diganti, semua API mengembalikan `PASSWORD_CHANGE_REQUIRED`.
 - Setelah password diganti, `ADMIN_INITIAL_PASSWORD` tidak dipakai lagi dan sebaiknya dihapus dari environment.
 
+## Statistik Token & Limit API Key
+
+Menu **Statistik Token** (`/usage`) menampilkan data asli secara real-time (Server-Sent Events, diperbarui tiap 2 detik):
+
+- **Limit per API key**: dibaca dari header respons asli setiap kali agent memanggil provider, yaitu `x-ratelimit-*` untuk OpenAI, Groq, dan OpenRouter serta `anthropic-ratelimit-*` untuk Anthropic. Isinya sisa/limit request dan token beserta hitung mundur reset. Disimpan di tabel `provider_rate_limits`.
+- **OpenRouter**: limit key, sisa limit, pemakaian harian/bulanan, dan saldo kredit diambil langsung dari `GET /api/v1/key` dan `/api/v1/credits` (khusus admin).
+- **Google Gemini**: Google tidak mengirim sisa limit di header, jadi sisa kuota tidak bisa dibaca langsung. Kuota hanya tampil jika Google mengembalikan error 429.
+- **Pemakaian token**: input/output token hari ini, 60 detik terakhir, per jam (24 jam), per agent, dan riwayat pemanggilan dari tabel `api_usage`. Admin melihat semua pengguna; pengguna biasa hanya melihat miliknya.
+- Admin bisa menekan **Cek limit sekarang** untuk mengirim satu request kecil sungguhan agar limit terbaru terbaca. Request ini memakai beberapa token dan tercatat di statistik.
+- Saldo/tagihan OpenAI, Anthropic, dan Groq tidak tersedia lewat API key biasa; cek di dashboard masing-masing provider.
+
+Setelah update, jalankan ulang `npm run db:push` agar tabel baru `provider_rate_limits` dibuat di Neon (aman dijalankan berulang).
+
 ## Mode Tampilan
 
 Tersedia tiga mode: **Sistem** (mengikuti pengaturan perangkat), **Gelap**, dan **Terang**. Pilih lewat tombol di navbar, topbar dashboard, halaman login, atau menu Settings → Tampilan. Pilihan disimpan di browser (localStorage, hanya preferensi tampilan) dan diterapkan sebelum halaman dirender sehingga tidak berkedip.

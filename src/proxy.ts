@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const SESSION_COOKIE = "agentai_session";
-const PROTECTED = ["/dashboard", "/workers", "/workspace", "/projects", "/files", "/history", "/settings", "/docs-app", "/change-password"];
+const PROTECTED = ["/dashboard", "/workers", "/workspace", "/projects", "/files", "/history", "/usage", "/settings", "/docs-app", "/change-password"];
 const ADMIN_PAGES = /^\/admin(?!\/login)(\/|$)/;
 
 /**
