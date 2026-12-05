@@ -1,4 +1,5 @@
 import type { AgentId, AgentStatus } from "@/config/agents";
+import type { ProviderId } from "@/config/providers";
 import type { Intent } from "./router";
 
 export type StreamEvent =
@@ -18,4 +19,8 @@ export interface RunContext {
   projectId: string | null;
   emit: (e: StreamEvent) => void;
   signal?: AbortSignal;
+  /** model pilihan pengguna per agent; menggantikan provider/model utama dari Admin Panel */
+  modelOverrides?: ModelOverrides;
 }
+
+export type ModelOverrides = Partial<Record<AgentId, { provider: ProviderId; model: string }>>;

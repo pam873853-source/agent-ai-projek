@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Bot, FileArchive, FileCode2, FolderOpen, ImageIcon, Loader2, MessageSquarePlus, PanelLeft, Paperclip, RotateCcw, Square, Trash2, User, X, AlertTriangle, CheckCircle2, ArrowRightLeft, Info } from "lucide-react";
 import clsx from "clsx";
 import { Markdown } from "./Markdown";
+import { ModelPickerButton, useModelOverrides, type AgentDefault } from "./ModelPicker";
 import { useToast } from "@/components/ui/toast";
 import { api, formatBytes, timeAgo } from "@/lib/client";
 import { AGENTS, AGENT_MAP, statusLabel, type AgentId, type AgentStatus, avatarStyle } from "@/config/agents";
@@ -50,6 +51,9 @@ export function Workspace() {
   const [projectId, setProjectId] = useState<string | null>(null);
   const [streaming, setStreaming] = useState(false);
   const [showList, setShowList] = useState(false);
+  const [modelOverrides, setModelOverride] = useModelOverrides();
+  const [agentDefaults, setAgentDefaults] = useState<AgentDefault[]>([]);
+  useEffect(() => { api<{ agents: AgentDefault[] }>("/api/agents").then((d) => setAgentDefaults(d.agents)).catch(() => {}); }, []);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -138,7 +142,7 @@ export function Workspace() {
     try {
       const res = await fetch("/api/chat", {
         method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json" },
-        body: JSON.stringify({ conversationId: convId ?? undefined, message: opts.regenerate ? "regenerate" : text, agent, attachments, projectId: projectId ?? undefined, regenerate: opts.regenerate }),
+        body: JSON.stringify({ conversationId: convId ?? undefined, message: opts.regenerate ? "regenerate" : text, agent, attachments, projectId: projectId ?? undefined, regenerate: opts.regenerate, modelOverrides }),
       });
       if (!res.ok || !res.body) {
         const d = await res.json().catch(() => ({}));
@@ -240,6 +244,7 @@ export function Workspace() {
               </button>
             ))}
           </div>
+          <ModelPickerButton agent={agent} overrides={modelOverrides} onChange={setModelOverride} defaults={agentDefaults} />
           {projectId && <Link href={`/files?project=${projectId}`} className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs text-muted hover:text-fg sm:flex"><FolderOpen className="size-3.5" />Proyek</Link>}
         </div>
 

@@ -34,6 +34,8 @@ export const chatSchema = z.object({
   attachments: z.array(z.string().uuid()).max(10).default([]),
   projectId: z.string().uuid().optional(),
   regenerate: z.boolean().optional(),
+  /** model AI pilihan pengguna per agent (dipilih di menu chat). Kosong = pakai konfigurasi admin. */
+  modelOverrides: z.record(z.string(), z.object({ provider: providerSchema, model: z.string().trim().min(1).max(200) })).optional(),
 });
 
 export const agentConfigSchema = z.object({

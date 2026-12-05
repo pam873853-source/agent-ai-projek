@@ -8,7 +8,7 @@ import { notify } from "@/lib/notifications";
 import { getSetting } from "@/lib/system";
 import { directRoute, routeMessage, type RouteDecision } from "./router";
 import { emitEvent, runAgent, saveMessage, type RunAgentResult } from "./runner";
-import type { RunContext } from "./types";
+import type { ModelOverrides, RunContext } from "./types";
 import { defaultPlan, kellyChat, kellyPlan, kellySummary } from "./workers/kelly";
 import { miselDesign } from "./workers/misel";
 import { rakaBuild } from "./workers/raka";
@@ -23,6 +23,7 @@ export interface OrchestrateInput {
   agent: "auto" | AgentId;
   attachmentIds: string[];
   projectId?: string | null;
+  modelOverrides?: ModelOverrides;
 }
 
 async function loadHistory(conversationId: string, limit = 12): Promise<ChatMessage[]> {
@@ -93,7 +94,7 @@ export async function orchestrate(input: OrchestrateInput, emit: RunContext["emi
     if (!owned) projectId = null;
     else await query(`UPDATE conversations SET project_id = $1 WHERE id = $2`, [projectId, input.conversationId]);
   }
-  const ctx: RunContext = { userId: input.userId, conversationId: input.conversationId, projectId, emit, signal };
+  const ctx: RunContext = { userId: input.userId, conversationId: input.conversationId, projectId, emit, signal, modelOverrides: input.modelOverrides };
   const history = await loadHistory(input.conversationId);
   const settings = await getSetting<{ maxFixCycles?: number; autoMode?: boolean }>("agent_settings", {});
   if (input.agent === "auto" && settings.autoMode === false) {

@@ -76,9 +76,17 @@ export async function runAgent(ctx: RunContext, o: RunAgentOptions): Promise<Run
   if (!cfg.enabled) return fail(`${cfg.name} sedang dinonaktifkan oleh admin.`);
 
   const candidates: { provider: ProviderId; model: string; key: string; attempts: number }[] = [];
-  const primaryKey = await getProviderKey(cfg.provider);
-  if (primaryKey) candidates.push({ provider: cfg.provider, model: cfg.model, key: primaryKey, attempts: 2 });
-  if (cfg.fallbackProvider && cfg.fallbackModel) {
+  const override = ctx.modelOverrides?.[o.agentId];
+  if (override) {
+    // model dipilih pengguna di menu chat → jadi kandidat utama
+    const ok = await getProviderKey(override.provider);
+    if (!ok) return fail(`NOT CONFIGURED — model pilihan ${override.provider}/${override.model} membutuhkan ${PROVIDER_META[override.provider].envKey}. Isi API key-nya di Admin Panel → API Configuration atau pilih model lain di menu chat.`);
+    candidates.push({ provider: override.provider, model: override.model, key: ok, attempts: 2 });
+  } else {
+    const primaryKey = await getProviderKey(cfg.provider);
+    if (primaryKey) candidates.push({ provider: cfg.provider, model: cfg.model, key: primaryKey, attempts: 2 });
+  }
+  if (cfg.fallbackProvider && cfg.fallbackModel && !(override && override.provider === cfg.fallbackProvider && override.model === cfg.fallbackModel)) {
     const fk = await getProviderKey(cfg.fallbackProvider);
     if (fk) candidates.push({ provider: cfg.fallbackProvider, model: cfg.fallbackModel, key: fk, attempts: 1 });
   }

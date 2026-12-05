@@ -4,7 +4,8 @@ import { HttpError } from "@/lib/errors";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { chatSchema } from "@/lib/validation/schemas";
 import { orchestrate } from "@/agents/orchestrator";
-import type { StreamEvent } from "@/agents/types";
+import type { ModelOverrides, StreamEvent } from "@/agents/types";
+import { AGENTS } from "@/config/agents";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +18,8 @@ export const POST = route(async (req, { user }) => {
   let conversationId = data.conversationId;
   let message = data.message;
   let attachments = data.attachments;
+  const modelOverrides: ModelOverrides = {};
+  for (const [id, o] of Object.entries(data.modelOverrides ?? {})) if (AGENTS.some((a) => a.id === id)) modelOverrides[id as keyof ModelOverrides] = o;
 
   if (conversationId) {
     const conv = await one(`SELECT id FROM conversations WHERE id = $1 AND user_id = $2`, [conversationId, user.id]);
@@ -60,7 +63,7 @@ export const POST = route(async (req, { user }) => {
       const ping = setInterval(() => { if (open) try { controller.enqueue(encoder.encode(`: ping\n\n`)); } catch { open = false; } }, 15000);
       emit({ type: "conversation", id: conversationId!, title: conv?.title ?? "Percakapan" });
       try {
-        await orchestrate({ userId: user.id, conversationId: conversationId!, message, agent: data.agent, attachmentIds: attachments, projectId: data.projectId }, emit);
+        await orchestrate({ userId: user.id, conversationId: conversationId!, message, agent: data.agent, attachmentIds: attachments, projectId: data.projectId, modelOverrides }, emit);
       } catch (e) {
         console.error("[chat] orchestration failed", e);
         emit({ type: "error", message: (e as Error).message || "Orkestrasi gagal" });
