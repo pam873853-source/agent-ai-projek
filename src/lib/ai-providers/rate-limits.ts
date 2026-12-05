@@ -3,6 +3,51 @@ import type { ProviderId } from "@/config/providers";
 import { query } from "@/lib/db";
 import { parseRateLimitHeaders } from "./rate-limit-parse";
 
+const CREATE_TABLE_SQL = `
+CREATE TABLE IF NOT EXISTS provider_rate_limits (
+  provider        TEXT PRIMARY KEY CHECK (provider IN ('anthropic', 'openai', 'gemini', 'groq', 'openrouter')),
+  model           TEXT,
+  status_code     INTEGER,
+  buckets         JSONB NOT NULL DEFAULT '[]',
+  retry_after_s   INTEGER,
+  quota           JSONB,
+  last_error      TEXT,
+  last_429_at     TIMESTAMPTZ,
+  captured_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+)`;
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __agentAiRateLimitTable: Promise<void> | undefined;
+}
+
+/**
+ * Self-healing migration: creates the provider_rate_limits table if the database was set up
+ * before this feature existed (i.e. `npm run db:push` was not re-run). Runs once per server instance.
+ */
+export function ensureRateLimitTable(): Promise<void> {
+  if (!globalThis.__agentAiRateLimitTable) {
+    globalThis.__agentAiRateLimitTable = query(CREATE_TABLE_SQL)
+      .then(() => undefined)
+      .catch((e) => {
+        globalThis.__agentAiRateLimitTable = undefined; // retry on next call
+        throw e;
+      });
+  }
+  return globalThis.__agentAiRateLimitTable;
+}
+
+/** Reads all saved provider limits. Never throws: missing table / DB hiccup → empty list. */
+export async function readRateLimits<T extends Record<string, unknown>>(): Promise<T[]> {
+  try {
+    await ensureRateLimitTable();
+    return await query<T>(`SELECT * FROM provider_rate_limits`);
+  } catch (e) {
+    console.error("[rate-limits] read failed", (e as Error).message);
+    return [];
+  }
+}
+
 /**
  * Persists the rate-limit numbers the provider actually returned. Never invents values:
  * if the response carried no rate-limit info, only status/error/captured_at are refreshed.
@@ -11,6 +56,7 @@ export async function saveRateLimits(provider: ProviderId, model: string, header
   try {
     const snap = parseRateLimitHeaders(provider, headers, errorMessage);
     const is429 = status === 429;
+    await ensureRateLimitTable();
     await query(
       `INSERT INTO provider_rate_limits (provider, model, status_code, buckets, retry_after_s, quota, last_error, last_429_at, captured_at)
        VALUES ($1,$2,$3,$4::jsonb,$5,$6::jsonb,$7, CASE WHEN $8 THEN now() END, now())

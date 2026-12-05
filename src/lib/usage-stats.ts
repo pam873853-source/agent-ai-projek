@@ -4,6 +4,7 @@ import type { SessionUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { getProviderKey, providerStatuses } from "@/lib/ai-providers/keys";
 import type { LimitBucket } from "@/lib/ai-providers/rate-limit-parse";
+import { readRateLimits } from "@/lib/ai-providers/rate-limits";
 
 export interface OpenRouterKeyInfo {
   label: string | null; limit: number | null; limitRemaining: number | null; limitReset: string | null;
@@ -66,8 +67,7 @@ export async function getUsageSnapshot(user: SessionUser) {
   const args = admin ? [] : [user.id];
   const [statuses, limits, perProvider, totals, hourly, byAgent, recent, orInfo] = await Promise.all([
     providerStatuses(),
-    query<{ provider: ProviderId; model: string | null; status_code: number | null; buckets: LimitBucket[]; retry_after_s: number | null; quota: any; last_error: string | null; last_429_at: Date | null; captured_at: Date }>(
-      `SELECT * FROM provider_rate_limits`),
+    readRateLimits<{ provider: ProviderId; model: string | null; status_code: number | null; buckets: LimitBucket[]; retry_after_s: number | null; quota: any; last_error: string | null; last_429_at: Date | null; captured_at: Date }>(),
     // per-provider live counters are account-wide (they consume the same limit)
     query<{ provider: ProviderId; t_min: string; r_min: string; t_day: string; r_day: string }>(
       `SELECT provider,
