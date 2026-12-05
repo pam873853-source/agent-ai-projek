@@ -3,12 +3,14 @@ import { useState } from "react";
 import { LiveProvider } from "@/hooks/use-live";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
+import { NoBackCache } from "@/components/auth/NoBackCache";
 
 export function AppShell({ user, children }: { user: { name: string; username: string; role: string }; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const isAdmin = user.role === "ADMIN";
   return (
     <LiveProvider isAdmin={isAdmin}>
+      <NoBackCache />
       <div className="flex min-h-dvh">
         <Sidebar user={user} isAdmin={isAdmin} open={open} onClose={() => setOpen(false)} />
         <div className="flex min-w-0 flex-1 flex-col">

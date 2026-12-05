@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, LogOut, Menu, Plus, Search, Settings, ShieldCheck, User } from "lucide-react";
 import { useLive } from "@/hooks/use-live";
@@ -104,11 +103,10 @@ function Notifications() {
 }
 
 function Profile({ user }: { user: { name: string; username: string; role: string } }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useClickOutside(ref, () => setOpen(false));
-  const logout = async () => { await api("/api/auth/logout", { method: "POST", json: {} }).catch(() => {}); router.replace("/login"); router.refresh(); };
+  const logout = async () => { await api("/api/auth/logout", { method: "POST", json: {} }).catch(() => {}); window.location.replace(user.role === "ADMIN" && location.pathname.startsWith("/admin") ? "/admin/login" : "/login"); };
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setOpen(!open)} className="focus-ring grid size-9 place-items-center rounded-lg border border-line bg-card font-mono text-xs font-semibold" aria-label="Profil">

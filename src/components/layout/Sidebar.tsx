@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, Bot, Gauge, FolderKanban, FolderTree, History, LayoutDashboard, Loader2, LogOut, MessagesSquare, UserRound, Settings, ShieldCheck, X } from "lucide-react";
@@ -47,15 +47,14 @@ type SidebarUser = { name: string; username: string; role: string };
 
 /** Kartu profil + link Profil + tombol Logout di bagian bawah sidebar. */
 function ProfileCard({ user, onNavigate }: { user: SidebarUser; onNavigate?: () => void }) {
-  const router = useRouter();
   const path = usePathname();
   const [busy, setBusy] = useState(false);
   const logout = async () => {
     if (!confirm("Keluar dari akun ini?")) return;
     setBusy(true);
     await api("/api/auth/logout", { method: "POST", json: {} }).catch(() => {});
-    router.replace(user.role === "ADMIN" && path.startsWith("/admin") ? "/admin/login" : "/login");
-    router.refresh();
+    // navigasi penuh + replace: cache halaman login dibuang, Back tidak kembali ke sesi lama
+    window.location.replace(user.role === "ADMIN" && path.startsWith("/admin") ? "/admin/login" : "/login");
   };
   const initials = (user.name || user.username).trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return (

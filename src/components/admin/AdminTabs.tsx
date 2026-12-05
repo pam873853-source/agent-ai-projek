@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
+import { ArrowLeft } from "lucide-react";
 
 const TABS = [
   { href: "/admin", label: "Overview", short: "Overview" },
@@ -16,6 +17,9 @@ export function AdminTabs() {
   const path = usePathname();
   return (
     <div className="sticky top-16 z-20 border-b border-line bg-bg/90 backdrop-blur">
+      <div className="px-2 pt-2 sm:px-6 lg:px-8">
+        <Link href="/dashboard" className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-xs text-muted hover:border-line-2 hover:text-fg"><ArrowLeft className="size-3.5" />Kembali ke Dashboard</Link>
+      </div>
       <div className="grid grid-cols-3 px-2 sm:px-6 md:flex md:gap-1 lg:px-8">
         {TABS.map((t) => {
           const active = t.href === "/admin" ? path === "/admin" : path.startsWith(t.href);

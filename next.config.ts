@@ -13,7 +13,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   serverExternalPackages: ["@node-rs/argon2", "pg", "typescript"],
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    const noStore = [{ key: "Cache-Control", value: "private, no-cache, no-store, max-age=0, must-revalidate" }];
+    const privatePages = ["/admin", "/admin/:path*", "/dashboard", "/workers", "/workspace", "/projects", "/files", "/history", "/usage", "/settings", "/docs-app", "/change-password", "/login", "/register"];
+    return [{ source: "/(.*)", headers: securityHeaders }, ...privatePages.map((source) => ({ source, headers: noStore }))];
   },
 };
 
