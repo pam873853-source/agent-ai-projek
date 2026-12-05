@@ -52,7 +52,7 @@ DATABASE_URL=postgres://...            # connection string Neon
 AUTH_SECRET=...                         # openssl rand -base64 48
 ENCRYPTION_KEY=...                      # openssl rand -hex 32 (enkripsi API key di database)
 ADMIN_USERNAME=OLPI STORE
-ADMIN_INITIAL_PASSWORD=AYAKA12          # hanya untuk login pertama
+ADMIN_INITIAL_PASSWORD=...              # password awal admin, hanya untuk login pertama
 APP_URL=http://localhost:3000
 ANTHROPIC_API_KEY=...                   # opsional, bisa juga lewat Admin Panel
 ```
