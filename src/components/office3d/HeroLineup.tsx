@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { AGENTS, type AgentStatus } from "@/config/agents";
 import { VoxelCharacter } from "./VoxelCharacter";
 
-function Rig({ calm }: { calm: boolean }) {
+function Rig({ calm, light }: { calm: boolean; light: boolean }) {
   const g = useRef<THREE.Group>(null);
   useFrame((s) => {
     if (!g.current) return;
@@ -29,7 +30,7 @@ function Rig({ calm }: { calm: boolean }) {
             <VoxelCharacter meta={a} status={poses[i]} mode="standing" calm={calm} index={i} />
             <mesh position={[0, -0.03, 0]} receiveShadow>
               <boxGeometry args={[0.8, 0.06, 0.8]} />
-              <meshStandardMaterial color="#161616" />
+              <meshStandardMaterial color={light ? "#cfcfcf" : "#161616"} />
             </mesh>
           </group>
         );
@@ -41,6 +42,7 @@ function Rig({ calm }: { calm: boolean }) {
 /** Hero visual: the six voxel workers standing on pedestals (decorative poses; live status lives in the office). */
 export default function HeroLineup() {
   const ref = useRef<HTMLDivElement>(null);
+  const { resolved } = useTheme();
   const [visible, setVisible] = useState(true);
   const [env, setEnv] = useState({ low: false, calm: false });
   useEffect(() => {
@@ -52,10 +54,10 @@ export default function HeroLineup() {
   return (
     <div ref={ref} className="h-full w-full" aria-label="Enam karakter AI 3D" role="img">
       <Canvas shadows={!env.low} dpr={env.low ? [1, 1.25] : [1, 1.75]} frameloop={visible ? "always" : "never"} camera={{ position: [0, 1.6, 6.2], fov: 38 }}>
-        <ambientLight intensity={0.5} />
+        <ambientLight intensity={resolved === "light" ? 0.8 : 0.5} />
         <directionalLight position={[3, 6, 5]} intensity={1.8} castShadow={!env.low} shadow-mapSize={[1024, 1024]} />
         <pointLight position={[-4, 3, 2]} intensity={6} distance={10} />
-        <Rig calm={env.calm} />
+        <Rig calm={env.calm} light={resolved === "light"} />
       </Canvas>
     </div>
   );

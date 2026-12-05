@@ -96,11 +96,11 @@ export function TaskHistory() {
                 {detail.task.status === "FAILED" && <Button size="sm" onClick={retry} loading={retrying}><RotateCcw className="size-3.5" />Retry</Button>}
               </div>
             </div>
-            <div><p className="mb-1 text-xs text-muted">Instruksi</p><pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-[#0b0b0b] p-3 font-mono text-xs">{detail.task.instruction}</pre></div>
-            {detail.task.error && <p className="rounded-lg border border-[#4a2323] bg-[#1d1212] p-3 text-danger">{detail.task.error}</p>}
+            <div><p className="mb-1 text-xs text-muted">Instruksi</p><pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-code p-3 font-mono text-xs">{detail.task.instruction}</pre></div>
+            {detail.task.error && <p className="rounded-lg border border-danger-line bg-danger-bg p-3 text-danger">{detail.task.error}</p>}
             {detail.task.result && <div><p className="mb-1 text-xs text-muted">Hasil</p><div className="max-h-96 overflow-auto rounded-lg border border-line p-3"><Markdown content={detail.task.result} /></div></div>}
             {detail.children.length > 0 && <div><p className="mb-1 text-xs text-muted">Sub-tugas</p>{detail.children.map((c) => <button key={c.id} onClick={() => open(c.id)} className="flex w-full justify-between border-b border-line/60 py-1.5 text-left text-xs hover:text-fg"><span>{c.agent_id.toUpperCase()} · {c.title}</span><span className="font-mono">{c.status}</span></button>)}</div>}
-            <div><p className="mb-1 text-xs text-muted">Log</p><div className="max-h-56 space-y-1 overflow-auto rounded-lg border border-line bg-[#0b0b0b] p-3 font-mono text-[11px]">
+            <div><p className="mb-1 text-xs text-muted">Log</p><div className="max-h-56 space-y-1 overflow-auto rounded-lg border border-line bg-code p-3 font-mono text-[11px]">
               {detail.logs.length === 0 ? <p className="text-dim">Tidak ada log.</p> : detail.logs.map((l) => <p key={l.id} className={l.level === "ERROR" ? "text-danger" : l.level === "WARN" ? "text-warn" : "text-muted"}><span className="text-dim">{new Date(l.created_at).toLocaleTimeString("id-ID")}</span> [{l.level}] {l.message}</p>)}
             </div></div>
           </div>

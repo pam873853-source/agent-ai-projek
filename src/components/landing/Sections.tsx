@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Boxes, Bug, Code2, FolderGit2, History, MessagesSquare, MonitorSmartphone, Users, ArrowRight } from "lucide-react";
-import { AGENTS } from "@/config/agents";
+import { AGENTS, avatarStyle } from "@/config/agents";
 import { Office } from "@/components/office3d/Office";
 import { Reveal } from "./Reveal";
 
@@ -44,7 +44,7 @@ export function AgentsSection() {
                   <span className="rounded-md border border-line px-2 py-0.5 font-mono text-[10px] tracking-wider text-muted">{PROVIDER_LABEL[a.id]}</span>
                 </div>
                 <div className="mt-6 flex items-center gap-3">
-                  <div className="grid size-12 place-items-center rounded-xl border border-line font-mono text-lg font-semibold" style={{ background: a.palette.top }}>{a.name[0]}</div>
+                  <div className="grid size-12 place-items-center rounded-xl border border-line font-mono text-lg font-semibold" style={avatarStyle(a.palette)}>{a.name[0]}</div>
                   <div>
                     <h3 className="text-xl font-semibold tracking-tight">{a.name}</h3>
                     <p className="text-sm text-muted">{a.role}</p>
@@ -74,13 +74,13 @@ const FEATURES = [
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="border-y border-line bg-[#0b0b0b] px-5 py-24">
+    <section id="features" className="border-y border-line bg-code px-5 py-24">
       <div className="mx-auto max-w-7xl">
         <SectionHead eyebrow="FEATURES" title="Semua yang dibutuhkan tim digital." />
         <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f, i) => (
             <Reveal key={f.t} delay={(i % 4) * 0.06} className="h-full">
-              <div className="group h-full bg-[#0b0b0b] p-6 transition-colors hover:bg-card">
+              <div className="group h-full bg-code p-6 transition-colors hover:bg-card">
                 <f.icon className="size-5 text-muted transition group-hover:text-fg" />
                 <h3 className="mt-5 font-semibold">{f.t}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{f.d}</p>
@@ -134,7 +134,7 @@ export function CtaSection() {
         <div className="card mx-auto max-w-5xl overflow-hidden px-6 py-16 text-center sm:py-20">
           <p className="font-mono text-[11px] tracking-[0.25em] text-muted">READY WHEN YOU ARE</p>
           <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">Your AI Team Is Ready To Work.</h2>
-          <Link href="/register" className="focus-ring group mt-8 inline-flex h-12 items-center gap-2 rounded-lg bg-fg px-6 text-sm font-medium text-bg transition hover:bg-[#e6e6e6]">
+          <Link href="/register" className="focus-ring group mt-8 inline-flex h-12 items-center gap-2 rounded-lg bg-fg px-6 text-sm font-medium text-bg transition hover:bg-fg-hover">
             Start Working Now <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
           </Link>
         </div>

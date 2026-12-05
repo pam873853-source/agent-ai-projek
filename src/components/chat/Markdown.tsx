@@ -47,7 +47,7 @@ function CodeBlock({ lang, file, code }: { lang: string; file: string | null; co
     a.click(); URL.revokeObjectURL(url);
   };
   return (
-    <div className="my-3 overflow-hidden rounded-xl border border-line bg-[#0b0b0b]">
+    <div className="my-3 overflow-hidden rounded-xl border border-line bg-code">
       <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-1.5">
         <span className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] text-muted">
           {file ? <><FileCode2 className="size-3.5 shrink-0" /><span className="truncate">{file}</span></> : lang || "code"}

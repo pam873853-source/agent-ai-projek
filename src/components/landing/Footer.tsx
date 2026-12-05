@@ -16,10 +16,10 @@ export function Footer() {
             <Link href="/terms" className="hover:text-fg">Terms</Link>
           </nav>
           <div className="flex items-center gap-2">
-            <a href={SITE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="focus-ring grid size-10 place-items-center rounded-lg border border-line text-muted transition hover:border-[#444] hover:text-fg">
+            <a href={SITE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="focus-ring grid size-10 place-items-center rounded-lg border border-line text-muted transition hover:border-line-3 hover:text-fg">
               <GithubIcon className="size-[18px]" />
             </a>
-            <a href={SITE.whatsappChannel} target="_blank" rel="noopener noreferrer" aria-label="Saluran WhatsApp" className="focus-ring grid size-10 place-items-center rounded-lg border border-line text-muted transition hover:border-[#444] hover:text-fg">
+            <a href={SITE.whatsappChannel} target="_blank" rel="noopener noreferrer" aria-label="Saluran WhatsApp" className="focus-ring grid size-10 place-items-center rounded-lg border border-line text-muted transition hover:border-line-3 hover:text-fg">
               <WhatsappIcon className="size-[18px]" />
             </a>
           </div>

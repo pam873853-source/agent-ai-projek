@@ -1,8 +1,10 @@
 import { Logo } from "@/components/ui/logo";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
-    <main className="grid-bg grid min-h-dvh place-items-center px-5 py-10">
+    <main className="grid-bg relative grid min-h-dvh place-items-center px-5 py-10">
+      <div className="absolute right-4 top-4"><ThemeToggle /></div>
       <div className="w-full max-w-sm">
         <div className="mb-8 flex justify-center"><Logo /></div>
         <div className="card p-6 sm:p-8">

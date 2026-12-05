@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
 import { ZoomLock } from "@/components/ui/ZoomLock";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { themeInitScript } from "@/components/theme/script";
 import { SITE, baseUrl } from "@/config/site";
 import "./globals.css";
 
@@ -16,14 +18,19 @@ export const metadata: Metadata = {
   icons: { icon: "/icons/logo.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#080808", width: "device-width", initialScale: 1, maximumScale: 1, minimumScale: 1, userScalable: false, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f6f6f6" }, { media: "(prefers-color-scheme: dark)", color: "#080808" }], width: "device-width", initialScale: 1, maximumScale: 1, minimumScale: 1, userScalable: false, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${inter.variable} ${mono.variable}`}>
+    <html lang="id" data-theme="dark" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-dvh bg-bg text-fg">
         <ZoomLock />
-        <ToastProvider>{children}</ToastProvider>
+        <ThemeProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

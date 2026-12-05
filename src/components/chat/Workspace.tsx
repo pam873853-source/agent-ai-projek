@@ -8,7 +8,7 @@ import clsx from "clsx";
 import { Markdown } from "./Markdown";
 import { useToast } from "@/components/ui/toast";
 import { api, formatBytes, timeAgo } from "@/lib/client";
-import { AGENTS, AGENT_MAP, statusLabel, type AgentId, type AgentStatus } from "@/config/agents";
+import { AGENTS, AGENT_MAP, statusLabel, type AgentId, type AgentStatus, avatarStyle } from "@/config/agents";
 
 interface Msg { id: string; role: "user" | "assistant" | "event" | "system"; agent_id: AgentId | null; task_id: string | null; content: string; attachments?: { id: string; filename: string; kind: string; size: number }[]; status: string; created_at: string }
 interface Conv { id: string; title: string; mode: string; updated_at: string; message_count: number }
@@ -21,14 +21,14 @@ const ACCEPT = ".zip,image/png,image/jpeg,image/webp,image/gif,.txt,.log,.js,.js
 function AgentAvatar({ id, size = "size-8" }: { id: AgentId | null; size?: string }) {
   if (!id) return <span className={`grid ${size} shrink-0 place-items-center rounded-lg border border-line bg-card`}><Bot className="size-4 text-muted" /></span>;
   const m = AGENT_MAP[id];
-  return <span className={`grid ${size} shrink-0 place-items-center rounded-lg border border-line font-mono text-xs font-semibold`} style={{ background: m.palette.top }}>{m.name[0]}</span>;
+  return <span className={`grid ${size} shrink-0 place-items-center rounded-lg border border-line font-mono text-xs font-semibold`} style={avatarStyle(m.palette)}>{m.name[0]}</span>;
 }
 
 function EventLine({ text, level }: { text: string; level: string }) {
   const Icon = level === "HANDOFF" ? ArrowRightLeft : level === "SUCCESS" ? CheckCircle2 : level === "ERROR" || level === "WARN" ? AlertTriangle : Info;
   return (
     <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex items-start justify-center gap-2 px-4 py-1 text-center">
-      <span className={clsx("inline-flex items-start gap-2 rounded-full border px-3 py-1 text-xs", level === "ERROR" ? "border-[#4a2323] text-danger" : level === "WARN" ? "border-[#4a4126] text-warn" : "border-line text-muted")}>
+      <span className={clsx("inline-flex items-start gap-2 rounded-full border px-3 py-1 text-xs", level === "ERROR" ? "border-danger-line text-danger" : level === "WARN" ? "border-warn-line text-warn" : "border-line text-muted")}>
         <Icon className="mt-0.5 size-3.5 shrink-0" /><span className="text-left">{text}</span>
       </span>
     </motion.div>
@@ -278,7 +278,7 @@ export function Workspace() {
                     <div className="min-w-0 flex-1">
                       <p className="mb-1 flex flex-wrap items-center gap-2 text-xs"><b>{meta.name}</b><span className="text-dim">{meta.role}</span>{d.model && <span className="font-mono text-[10px] text-dim">{d.provider}/{d.model}</span>}</p>
                       {d.status === "FAILED" ? (
-                        <p className="rounded-lg border border-[#4a2323] bg-[#1d1212] p-3 text-sm text-danger">{d.error ?? "Tugas gagal"}</p>
+                        <p className="rounded-lg border border-danger-line bg-danger-bg p-3 text-sm text-danger">{d.error ?? "Tugas gagal"}</p>
                       ) : d.text ? <Markdown content={d.text} /> : null}
                       {(d.status === "RUNNING" || d.status === "QUEUED") && (
                         <p className="mt-1 inline-flex items-center gap-2 rounded-full border border-line px-2.5 py-1 font-mono text-[10px] tracking-wider text-muted">
@@ -307,7 +307,7 @@ export function Workspace() {
                   <AgentAvatar id={m.agent_id} />
                   <div className="min-w-0 flex-1">
                     <p className="mb-1 text-xs"><b>{meta?.name ?? "AGENT AI"}</b> <span className="text-dim">{meta?.role}</span></p>
-                    {m.status === "FAILED" || m.status === "ERROR" ? <p className="rounded-lg border border-[#4a2323] bg-[#1d1212] p-3 text-sm text-danger">{m.content}</p> : <Markdown content={m.content} />}
+                    {m.status === "FAILED" || m.status === "ERROR" ? <p className="rounded-lg border border-danger-line bg-danger-bg p-3 text-sm text-danger">{m.content}</p> : <Markdown content={m.content} />}
                   </div>
                 </div>
               );

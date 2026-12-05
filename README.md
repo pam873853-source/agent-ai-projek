@@ -84,6 +84,10 @@ Build untuk produksi: `npm run build && npm start`.
 - Pada login pertama (`/admin/login`), admin **wajib mengganti password**. Sebelum diganti, semua API mengembalikan `PASSWORD_CHANGE_REQUIRED`.
 - Setelah password diganti, `ADMIN_INITIAL_PASSWORD` tidak dipakai lagi dan sebaiknya dihapus dari environment.
 
+## Mode Tampilan
+
+Tersedia tiga mode: **Sistem** (mengikuti pengaturan perangkat), **Gelap**, dan **Terang**. Pilih lewat tombol di navbar, topbar dashboard, halaman login, atau menu Settings → Tampilan. Pilihan disimpan di browser (localStorage, hanya preferensi tampilan) dan diterapkan sebelum halaman dirender sehingga tidak berkedip.
+
 ## Keamanan
 
 - Password di-hash dengan Argon2id. Sesi disimpan di database (token di-hash SHA-256) dan dikirim lewat cookie HTTP-only, `SameSite=Lax`, dan `Secure` di produksi.

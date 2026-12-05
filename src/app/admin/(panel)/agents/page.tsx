@@ -52,7 +52,7 @@ function AgentEditor({ a, providers, onSaved }: { a: A; providers: P[]; onSaved:
         </div>
         <div className="block">
           <span className="mb-1.5 block text-xs font-medium text-muted">API Key</span>
-          <Link href="/admin/api-config" className={`flex h-10 items-center rounded-lg border px-3 text-xs ${keyOk(f.provider) ? "border-line text-fg" : "border-[#4a4126] text-warn"}`}>
+          <Link href="/admin/api-config" className={`flex h-10 items-center rounded-lg border px-3 text-xs ${keyOk(f.provider) ? "border-line text-fg" : "border-warn-line text-warn"}`}>
             {keyOk(f.provider) ? `Memakai key ${PROVIDER_META[f.provider as keyof typeof PROVIDER_META].label}` : "NOT CONFIGURED — atur key provider"}
           </Link>
         </div>
@@ -71,7 +71,7 @@ function AgentEditor({ a, providers, onSaved }: { a: A; providers: P[]; onSaved:
         {f.systemPrompt && <button onClick={() => setF({ ...f, systemPrompt: "" })} className="mt-1 inline-flex items-center gap-1 text-xs text-muted hover:text-fg"><RotateCcw className="size-3" />Kembalikan ke default</button>}
       </div>
       {result && (
-        <div className="mt-4 space-y-1 rounded-lg border border-line bg-[#0b0b0b] p-3 font-mono text-xs">
+        <div className="mt-4 space-y-1 rounded-lg border border-line bg-code p-3 font-mono text-xs">
           {[["Primary", result.primary], ["Fallback", result.fallback]].filter(([, r]) => r).map(([l, r]: any) => (
             <p key={l} className={r.status === "CONNECTED" ? "text-fg" : r.status === "NOT_CONFIGURED" ? "text-warn" : "text-danger"}>{l}: {r.provider}/{r.model} → {r.status} ({r.latencyMs} ms) — {r.message}</p>
           ))}

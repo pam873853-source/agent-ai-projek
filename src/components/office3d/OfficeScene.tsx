@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -51,45 +52,52 @@ function CameraRig({ selected, controls }: { selected: AgentId | null; controls:
   return null;
 }
 
-function Room({ lowPower }: { lowPower: boolean }) {
+/** Room colours per theme (furniture & characters stay monochrome in both). */
+const ROOM = {
+  dark: { bg: "#080808", floor: "#0f0f0f", grid: "#1c1c1c", wall: "#121212", window: "#1a1a1a", windowGlow: "#2b2b2b", side: "#111111", logo: "#ffffff", logoGlow: "#ffffff", rug: "#141414", ground: "#0a0a0a", shadow: 0.5 },
+  light: { bg: "#ececec", floor: "#d6d6d6", grid: "#c4c4c4", wall: "#e2e2e2", window: "#f7f7f7", windowGlow: "#d0d0d0", side: "#dadada", logo: "#111111", logoGlow: "#000000", rug: "#c2c2c2", ground: "#9a9a9a", shadow: 0.35 },
+} as const;
+type RoomPalette = (typeof ROOM)[keyof typeof ROOM];
+
+function Room({ lowPower, c }: { lowPower: boolean; c: RoomPalette }) {
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[18, 14]} />
-        <meshStandardMaterial color="#0f0f0f" roughness={0.95} />
+        <meshStandardMaterial color={c.floor} roughness={0.95} />
       </mesh>
       {/* voxel floor tiles */}
       {!lowPower && Array.from({ length: 9 }).map((_, i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-8 + i * 2, 0.002, 0]}>
           <planeGeometry args={[0.02, 14]} />
-          <meshBasicMaterial color="#1c1c1c" />
+          <meshBasicMaterial color={c.grid} />
         </mesh>
       ))}
       {!lowPower && Array.from({ length: 7 }).map((_, i) => (
         <mesh key={`z${i}`} rotation={[-Math.PI / 2, 0, Math.PI / 2]} position={[0, 0.002, -6 + i * 2]}>
           <planeGeometry args={[0.02, 18]} />
-          <meshBasicMaterial color="#1c1c1c" />
+          <meshBasicMaterial color={c.grid} />
         </mesh>
       ))}
       {/* back wall with windows */}
       <mesh position={[0, 2, -6]} receiveShadow>
         <boxGeometry args={[18, 4, 0.2]} />
-        <meshStandardMaterial color="#121212" />
+        <meshStandardMaterial color={c.wall} />
       </mesh>
       {[-6, -2, 2, 6].map((x) => (
         <mesh key={x} position={[x, 2.3, -5.88]}>
           <planeGeometry args={[2.6, 1.6]} />
-          <meshStandardMaterial color="#1a1a1a" emissive="#2b2b2b" emissiveIntensity={0.8} />
+          <meshStandardMaterial color={c.window} emissive={c.windowGlow} emissiveIntensity={0.8} />
         </mesh>
       ))}
       <mesh position={[-9, 2, 0]} receiveShadow>
         <boxGeometry args={[0.2, 4, 14]} />
-        <meshStandardMaterial color="#111111" />
+        <meshStandardMaterial color={c.side} />
       </mesh>
       {/* logo panel */}
       <mesh position={[0, 3.45, -5.88]}>
         <planeGeometry args={[3.4, 0.4]} />
-        <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.25} />
+        <meshStandardMaterial color={c.logo} emissive={c.logoGlow} emissiveIntensity={0.25} />
       </mesh>
       {/* plants */}
       {[[-7.8, -4.8], [7.8, -4.8], [-7.8, 4.8]].map(([x, z], i) => (
@@ -102,7 +110,7 @@ function Room({ lowPower }: { lowPower: boolean }) {
       {/* center rug + coffee table */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0.2]} receiveShadow>
         <planeGeometry args={[9.5, 1.2]} />
-        <meshStandardMaterial color="#141414" />
+        <meshStandardMaterial color={c.rug} />
       </mesh>
     </group>
   );
@@ -127,8 +135,8 @@ function Station({ meta, state, selected, onSelect, calm, index, showLabel }: { 
       )}
       {showLabel && <Html position={[0, 2.35, 0.78]} center distanceFactor={9} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
         <div className={`whitespace-nowrap rounded-md border px-2 py-1 font-mono text-[11px] font-semibold tracking-wider shadow-lg transition-colors ${
-          status === "ERROR" ? "border-[#5a2a2a] bg-[#1a0f0f] text-[#ff8a8a]" : busy ? "border-white bg-white text-black" : "border-[#333] bg-[#0d0d0d]/90 text-white"}`}>
-          {busy && <span className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full bg-black align-middle" />}
+          status === "ERROR" ? "border-danger-line bg-danger-bg text-danger" : busy ? "border-fg bg-fg text-bg" : "border-line-2 bg-input/90 text-fg"}`}>
+          {busy && <span className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full bg-bg align-middle" />}
           {statusLabel(meta, status, state?.name)}
         </div>
       </Html>}
@@ -136,7 +144,8 @@ function Station({ meta, state, selected, onSelect, calm, index, showLabel }: { 
   );
 }
 
-function SceneContent({ agents, selected, onSelect, calm, lowPower }: SceneProps) {
+function SceneContent({ agents, selected, onSelect, calm, lowPower, theme }: SceneProps & { theme: "dark" | "light" }) {
+  const c = ROOM[theme];
   const controls = useControlsTarget();
   const map = useMemo(() => new Map(agents.map((a) => [a.id, a])), [agents]);
   // mount DOM labels after the first rendered frames so drei <Html> always finds the canvas container
@@ -144,17 +153,17 @@ function SceneContent({ agents, selected, onSelect, calm, lowPower }: SceneProps
   useEffect(() => { const t = setTimeout(() => setShowLabels(true), 120); return () => clearTimeout(t); }, []);
   return (
     <>
-      <color attach="background" args={["#080808"]} />
-      <fog attach="fog" args={["#080808", 14, 30]} />
+      <color attach="background" args={[c.bg]} />
+      <fog attach="fog" args={[c.bg, 14, 30]} />
       <ambientLight intensity={0.45} />
-      <hemisphereLight args={["#ffffff", "#0a0a0a", 0.35]} />
+      <hemisphereLight args={["#ffffff", c.ground, theme === "light" ? 0.6 : 0.35]} />
       <directionalLight position={[6, 10, 6]} intensity={1.6} castShadow={!lowPower} shadow-mapSize={[1024, 1024]} shadow-camera-left={-10} shadow-camera-right={10} shadow-camera-top={10} shadow-camera-bottom={-10} shadow-bias={-0.0005} />
       <pointLight position={[0, 3.5, 0]} intensity={8} distance={12} color="#ffffff" />
-      <Room lowPower={lowPower} />
+      <Room lowPower={lowPower} c={c} />
       {AGENTS.map((m, i) => (
         <Station key={m.id} meta={m} state={map.get(m.id)} selected={selected === m.id} onSelect={onSelect} calm={calm} index={i} showLabel={showLabels} />
       ))}
-      {!lowPower && <ContactShadows position={[0, 0.005, 0]} opacity={0.5} scale={20} blur={2.2} far={4} resolution={512} />}
+      {!lowPower && <ContactShadows position={[0, 0.005, 0]} opacity={c.shadow} scale={20} blur={2.2} far={4} resolution={512} />}
       <OrbitControls ref={controls} makeDefault enablePan={false} enableZoom={false} minDistance={3} maxDistance={18} maxPolarAngle={Math.PI / 2.15} minPolarAngle={0.35} target={[0, 0.6, 0.2]} />
       <CameraRig selected={selected} controls={controls} />
     </>
@@ -173,6 +182,7 @@ function FrameLimiter({ fps }: { fps: number }) {
 
 export default function OfficeScene(props: Omit<SceneProps, "lowPower" | "calm"> & { className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const { resolved } = useTheme();
   const [visible, setVisible] = useState(true);
   const [env, setEnv] = useState({ lowPower: false, calm: false });
   useEffect(() => {
@@ -195,7 +205,7 @@ export default function OfficeScene(props: Omit<SceneProps, "lowPower" | "calm">
       >
         {env.lowPower && visible && <FrameLimiter fps={30} />}
         <Suspense fallback={null}>
-          <SceneContent {...props} lowPower={env.lowPower} calm={env.calm} />
+          <SceneContent {...props} lowPower={env.lowPower} calm={env.calm} theme={resolved} />
         </Suspense>
       </Canvas>
     </div>

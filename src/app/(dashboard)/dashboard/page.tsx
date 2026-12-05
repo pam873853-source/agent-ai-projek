@@ -8,7 +8,7 @@ import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { Office } from "@/components/office3d/Office";
 import { useLive } from "@/hooks/use-live";
 import { api, timeAgo } from "@/lib/client";
-import { AGENT_MAP, BUSY_STATUSES } from "@/config/agents";
+import { AGENT_MAP, BUSY_STATUSES, avatarStyle } from "@/config/agents";
 import { PROVIDER_META } from "@/config/providers";
 
 interface Dash {
@@ -47,7 +47,7 @@ export default function DashboardPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       <PageHeader title="Dashboard" desc="Ringkasan tim AI Anda — semua angka dibaca langsung dari database." />
-      {err && <p className="mb-4 rounded-lg border border-[#4a2323] bg-[#1d1212] p-3 text-sm text-danger">{err}</p>}
+      {err && <p className="mb-4 rounded-lg border border-danger-line bg-danger-bg p-3 text-sm text-danger">{err}</p>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {!d ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24" />) : cards.map((c, i) => (
           <motion.div key={c.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
@@ -70,7 +70,7 @@ export default function DashboardPage() {
           <Card className="divide-y divide-line p-0">
             {(live.agents.length ? live.agents : []).map((a) => (
               <div key={a.id} className="flex items-center gap-3 px-4 py-3">
-                <span className="grid size-8 place-items-center rounded-lg border border-line font-mono text-xs" style={{ background: AGENT_MAP[a.id].palette.top }}>{a.name[0]}</span>
+                <span className="grid size-8 place-items-center rounded-lg border border-line font-mono text-xs" style={avatarStyle(AGENT_MAP[a.id].palette)}>{a.name[0]}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{a.name} <span className="font-normal text-muted">· {a.role}</span></p>
                   <p className="truncate text-xs text-muted">{a.taskTitle ?? (a.enabled ? "Menunggu tugas" : "Dinonaktifkan admin")}</p>
@@ -92,7 +92,7 @@ export default function DashboardPage() {
             {running.length === 0 ? <p className="text-sm text-muted">Tidak ada tugas yang sedang berjalan.</p> : running.map((t) => (
               <div key={t.id}>
                 <div className="flex justify-between text-xs"><span className="truncate"><b>{t.agent_id.toUpperCase()}</b> · {t.title}</span><span className="font-mono text-muted">{t.progress}%</span></div>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#222]"><motion.div className="h-full bg-fg" animate={{ width: `${t.progress}%` }} /></div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line"><motion.div className="h-full bg-fg" animate={{ width: `${t.progress}%` }} /></div>
                 <p className="mt-1 font-mono text-[10px] text-dim">{t.phase}</p>
               </div>
             ))}

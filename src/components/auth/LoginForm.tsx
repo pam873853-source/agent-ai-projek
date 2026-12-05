@@ -26,7 +26,7 @@ export function LoginForm({ adminOnly }: { adminOnly?: boolean }) {
     <form onSubmit={submit} className="space-y-4" noValidate>
       <Input label={adminOnly ? "Username admin" : "Email atau username"} name="identifier" autoComplete="username" required value={form.identifier} onChange={(e) => setForm({ ...form, identifier: e.target.value })} />
       <Input label="Password" name="password" type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-      {error && <p role="alert" className="rounded-lg border border-[#4a2323] bg-[#1d1212] px-3 py-2 text-xs text-danger">{error}</p>}
+      {error && <p role="alert" className="rounded-lg border border-danger-line bg-danger-bg px-3 py-2 text-xs text-danger">{error}</p>}
       <Button type="submit" className="w-full" loading={loading}>{adminOnly ? "Masuk sebagai Admin" : "Masuk"}</Button>
     </form>
   );

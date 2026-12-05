@@ -76,3 +76,11 @@ export function statusLabel(agent: AgentMeta, status: AgentStatus, displayName?:
 }
 
 export const BUSY_STATUSES: AgentStatus[] = ["THINKING", "TYPING", "READING", "WORKING", "TESTING"];
+
+/** Avatar chip colours: agent shirt colour with a readable text colour (works in dark & light theme). */
+export function avatarStyle(palette: AgentMeta["palette"]) {
+  const hex = palette.top.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return { background: palette.top, color: lum > 0.55 ? "#0a0a0a" : "#ffffff" };
+}

@@ -77,7 +77,7 @@ export function Office({ live, height = "h-[560px]", chatHref = "/workspace" }: 
               {sel && sel.activeTasks > 0 && <div className="flex justify-between"><dt className="text-muted">Tugas aktif</dt><dd>{sel.activeTasks}</dd></div>}
             </dl>
             <p className="mt-3 text-xs leading-relaxed text-muted">{DESCRIPTIONS[meta.id]}</p>
-            <Link href={`${chatHref}?agent=${meta.id}`} className="focus-ring mt-4 flex h-9 items-center justify-center gap-2 rounded-lg bg-fg text-sm font-medium text-bg transition hover:bg-[#e6e6e6]">
+            <Link href={`${chatHref}?agent=${meta.id}`} className="focus-ring mt-4 flex h-9 items-center justify-center gap-2 rounded-lg bg-fg text-sm font-medium text-bg transition hover:bg-fg-hover">
               <MessageSquare className="size-4" /> Chat With Agent
             </Link>
           </motion.aside>

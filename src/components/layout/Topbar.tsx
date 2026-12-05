@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -121,6 +122,8 @@ function Profile({ user }: { user: { name: string; username: string; role: strin
               <p className="truncate text-xs text-muted">@{user.username} · {user.role}</p>
             </div>
             <div className="my-1 h-px bg-line" />
+            <div className="px-2 py-1.5"><p className="mb-1.5 px-1 text-[11px] text-dim">Tampilan</p><ThemeToggle withLabels className="w-full" /></div>
+            <div className="my-1 h-px bg-line" />
             <Link href="/settings" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted hover:bg-card-2 hover:text-fg"><User className="size-4" />Profil</Link>
             <Link href="/settings" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted hover:bg-card-2 hover:text-fg"><Settings className="size-4" />Settings</Link>
             {user.role === "ADMIN" && <Link href="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted hover:bg-card-2 hover:text-fg"><ShieldCheck className="size-4" />Admin Panel</Link>}
@@ -139,9 +142,10 @@ export function Topbar({ user, onMenu }: { user: { name: string; username: strin
       <button onClick={onMenu} className="focus-ring grid size-10 place-items-center rounded-lg border border-line lg:hidden" aria-label="Buka menu"><Menu className="size-5" /></button>
       <SearchBox />
       <div className="ml-auto flex items-center gap-2">
+        <ThemeToggle className="hidden md:inline-flex" />
         <div className="hidden sm:block"><SystemPill status={live.system} connected={live.connected} /></div>
         <Notifications />
-        <Link href="/workspace?new=1" className="focus-ring hidden h-9 items-center gap-1.5 rounded-lg bg-fg px-3 text-sm font-medium text-bg transition hover:bg-[#e6e6e6] sm:inline-flex"><Plus className="size-4" />New Chat</Link>
+        <Link href="/workspace?new=1" className="focus-ring hidden h-9 items-center gap-1.5 rounded-lg bg-fg px-3 text-sm font-medium text-bg transition hover:bg-fg-hover sm:inline-flex"><Plus className="size-4" />New Chat</Link>
         <Link href="/workspace?new=1" className="focus-ring grid size-9 place-items-center rounded-lg bg-fg text-bg sm:hidden" aria-label="New Chat"><Plus className="size-4" /></Link>
         <Profile user={user} />
       </div>

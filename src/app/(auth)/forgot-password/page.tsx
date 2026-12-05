@@ -17,7 +17,7 @@ export default function ForgotPage() {
   };
   return (
     <AuthShell title="Lupa password" subtitle="Kami akan mengirim tautan reset ke email Anda." footer={<Link href="/login" className="hover:text-fg">Kembali ke login</Link>}>
-      {msg ? <p className="rounded-lg border border-line bg-[#0d0d0d] p-3 text-sm">{msg}</p> : (
+      {msg ? <p className="rounded-lg border border-line bg-input p-3 text-sm">{msg}</p> : (
         <form onSubmit={submit} className="space-y-4">
           <Input label="Email" type="email" name="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           {error && <p role="alert" className="text-xs text-danger">{error}</p>}

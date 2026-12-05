@@ -138,7 +138,7 @@ export function FileManager() {
               </div>
               <div className="min-h-0 flex-1 overflow-auto">
                 {content.is_binary ? <p className="p-4 text-sm text-muted">File biner tidak dapat ditampilkan. Unduh proyek sebagai ZIP untuk mengaksesnya.</p>
-                  : editing ? <textarea value={draft} onChange={(e) => setDraft(e.target.value)} spellCheck={false} className="h-full min-h-[60vh] w-full resize-none bg-[#0b0b0b] p-4 font-mono text-[12.5px] leading-relaxed outline-none" aria-label="Editor file" />
+                  : editing ? <textarea value={draft} onChange={(e) => setDraft(e.target.value)} spellCheck={false} className="h-full min-h-[60vh] w-full resize-none bg-code p-4 font-mono text-[12.5px] leading-relaxed outline-none" aria-label="Editor file" />
                   : preview ? <iframe title="Preview" sandbox="" srcDoc={content.content} className="h-full min-h-[60vh] w-full bg-white" />
                   : <pre className="p-4 text-[12.5px] leading-relaxed"><code className="hljs font-mono" dangerouslySetInnerHTML={{ __html: highlighted || content.content.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!) }} /></pre>}
               </div>

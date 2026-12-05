@@ -1,18 +1,58 @@
 @import "tailwindcss";
 
+/*
+ * Theme tokens. Values live in CSS variables so the same utility classes (bg-bg, text-fg, border-line, ...)
+ * switch automatically between dark and light. <html data-theme="dark|light"> is set before paint by
+ * the inline script in app/layout.tsx (mode: system | dark | light).
+ */
+:root, [data-theme="dark"] {
+  --t-bg: #080808; --t-sidebar: #101010; --t-card: #151515; --t-card-2: #1b1b1b;
+  --t-line: #292929; --t-line-2: #3a3a3a; --t-line-3: #444444;
+  --t-fg: #ffffff; --t-fg-hover: #e6e6e6; --t-muted: #999999; --t-dim: #666666; --t-ok: #d9d9d9;
+  --t-danger: #ff6b6b; --t-danger-bg: #1d1212; --t-danger-bg-2: #2a1515; --t-danger-line: #4a2323;
+  --t-warn: #e0c36b; --t-warn-bg: #16130b; --t-warn-line: #4a4126;
+  --t-input: #0d0d0d; --t-code: #0b0b0b; --t-inline-code: #222222;
+  --t-glass: rgba(21, 21, 21, 0.72); --t-grid: rgba(255, 255, 255, .035);
+  --t-scroll: #2e2e2e; --t-skel-a: #161616; --t-skel-b: #202020;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --t-bg: #f6f6f6; --t-sidebar: #efefef; --t-card: #ffffff; --t-card-2: #f2f2f2;
+  --t-line: #e2e2e2; --t-line-2: #cdcdcd; --t-line-3: #b3b3b3;
+  --t-fg: #0a0a0a; --t-fg-hover: #2b2b2b; --t-muted: #5c5c5c; --t-dim: #8a8a8a; --t-ok: #262626;
+  --t-danger: #c62828; --t-danger-bg: #fdeeee; --t-danger-bg-2: #f9dede; --t-danger-line: #efbcbc;
+  --t-warn: #8a6a00; --t-warn-bg: #fbf5df; --t-warn-line: #e5d49c;
+  --t-input: #ffffff; --t-code: #f3f3f3; --t-inline-code: #ececec;
+  --t-glass: rgba(255, 255, 255, 0.78); --t-grid: rgba(0, 0, 0, .045);
+  --t-scroll: #c8c8c8; --t-skel-a: #ededed; --t-skel-b: #e2e2e2;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--t-bg);
+  --color-sidebar: var(--t-sidebar);
+  --color-card: var(--t-card);
+  --color-card-2: var(--t-card-2);
+  --color-line: var(--t-line);
+  --color-line-2: var(--t-line-2);
+  --color-line-3: var(--t-line-3);
+  --color-fg: var(--t-fg);
+  --color-fg-hover: var(--t-fg-hover);
+  --color-muted: var(--t-muted);
+  --color-dim: var(--t-dim);
+  --color-ok: var(--t-ok);
+  --color-danger: var(--t-danger);
+  --color-danger-bg: var(--t-danger-bg);
+  --color-danger-bg-2: var(--t-danger-bg-2);
+  --color-danger-line: var(--t-danger-line);
+  --color-warn: var(--t-warn);
+  --color-warn-bg: var(--t-warn-bg);
+  --color-warn-line: var(--t-warn-line);
+  --color-input: var(--t-input);
+  --color-code: var(--t-code);
+}
+
 @theme {
-  --color-bg: #080808;
-  --color-sidebar: #101010;
-  --color-card: #151515;
-  --color-card-2: #1b1b1b;
-  --color-line: #292929;
-  --color-line-2: #3a3a3a;
-  --color-fg: #ffffff;
-  --color-muted: #999999;
-  --color-dim: #666666;
-  --color-ok: #d9d9d9;
-  --color-danger: #ff6b6b;
-  --color-warn: #e0c36b;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius-xl2: 1.25rem;
@@ -23,25 +63,25 @@
 @keyframes pulse-soft { 0%, 100% { opacity: 1 } 50% { opacity: .45 } }
 @keyframes shimmer { 0% { background-position: -400px 0 } 100% { background-position: 400px 0 } }
 
-:root { color-scheme: dark; }
 html, body { background: var(--color-bg); color: var(--color-fg); }
 /* disable double-tap / pinch zoom; keep normal scrolling */
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* iOS zooms into inputs with font-size < 16px — keep 16px on small screens */
 @media (max-width: 767px) { input, textarea, select { font-size: 16px !important; } }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-::selection { background: #ffffff; color: #080808; }
+::selection { background: var(--t-fg); color: var(--t-bg); }
+html.theme-switching * { transition: none !important; }
 
-* { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--t-scroll) transparent; }
 
-.glass { background: rgba(21, 21, 21, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.glass { background: var(--t-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .card { background: var(--color-card); border: 1px solid var(--color-line); border-radius: 1rem; }
 .grid-bg {
-  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-image: linear-gradient(var(--t-grid) 1px, transparent 1px), linear-gradient(90deg, var(--t-grid) 1px, transparent 1px);
   background-size: 48px 48px;
 }
-.skeleton { background: linear-gradient(90deg, #161616 0, #202020 40px, #161616 80px); background-size: 800px 100%; animation: var(--animate-shimmer); border-radius: .5rem; }
-.focus-ring:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.skeleton { background: linear-gradient(90deg, var(--t-skel-a) 0, var(--t-skel-b) 40px, var(--t-skel-a) 80px); background-size: 800px 100%; animation: var(--animate-shimmer); border-radius: .5rem; }
+.focus-ring:focus-visible { outline: 2px solid var(--t-fg); outline-offset: 2px; }
 
 /* markdown */
 .prose-chat { line-height: 1.65; font-size: .925rem; overflow-wrap: anywhere; }
@@ -55,7 +95,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .prose-chat table { width: 100%; border-collapse: collapse; margin: .75rem 0; font-size: .85rem; display: block; overflow-x: auto }
 .prose-chat th, .prose-chat td { border: 1px solid var(--color-line); padding: .4rem .6rem; text-align: left }
 .prose-chat blockquote { border-left: 2px solid var(--color-line-2); padding-left: .75rem; color: var(--color-muted) }
-.prose-chat :not(pre) > code { background: #222; padding: .1rem .35rem; border-radius: .3rem; font-size: .85em; font-family: var(--font-mono) }
+.prose-chat :not(pre) > code { background: var(--t-inline-code); padding: .1rem .35rem; border-radius: .3rem; font-size: .85em; font-family: var(--font-mono) }
 .prose-chat hr { border-color: var(--color-line); margin: 1rem 0 }
 
 /* highlight.js — monochrome theme */

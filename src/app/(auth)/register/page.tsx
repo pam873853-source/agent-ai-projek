@@ -37,7 +37,7 @@ export default function RegisterPage() {
         <Input label="Email" name="email" type="email" autoComplete="email" value={f.email} onChange={set("email")} error={errors.email} />
         <Input label="Password" name="password" type="password" autoComplete="new-password" value={f.password} onChange={set("password")} error={errors.password} />
         <Input label="Konfirmasi password" name="confirm" type="password" autoComplete="new-password" value={f.confirm} onChange={set("confirm")} error={errors.confirm} />
-        {error && <p role="alert" className="rounded-lg border border-[#4a2323] bg-[#1d1212] px-3 py-2 text-xs text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-lg border border-danger-line bg-danger-bg px-3 py-2 text-xs text-danger">{error}</p>}
         <Button type="submit" className="w-full" loading={loading}>Daftar</Button>
       </form>
     </AuthShell>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Monitor, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/AppShell";
 import { Badge, Button, Card, Input, Skeleton } from "@/components/ui/primitives";
@@ -45,6 +46,11 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between"><Badge>{me.role}</Badge><Button type="submit" loading={saving}>Simpan</Button></div>
             </form>
           )}
+        </Card>
+        <Card>
+          <h2 className="font-semibold">Tampilan</h2>
+          <p className="mt-1 text-xs text-muted">Pilih mode Sistem (mengikuti pengaturan perangkat), Gelap, atau Terang. Disimpan di browser ini.</p>
+          <ThemeToggle withLabels className="mt-4 w-full" />
         </Card>
         <Card>
           <h2 className="font-semibold">Ganti password</h2>

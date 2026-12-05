@@ -13,7 +13,7 @@ export default async function AdminLoginPage() {
   if (user?.role === "ADMIN") redirect(user.mustChangePassword ? "/change-password" : "/admin");
   return (
     <AuthShell title="Admin Panel" subtitle="Hanya akun dengan role ADMIN yang dapat masuk.">
-      <div className="mb-5 flex items-center gap-2 rounded-lg border border-line bg-[#0d0d0d] px-3 py-2 text-xs text-muted"><ShieldCheck className="size-4" /> Login dibatasi rate limit & dicatat di admin log.</div>
+      <div className="mb-5 flex items-center gap-2 rounded-lg border border-line bg-input px-3 py-2 text-xs text-muted"><ShieldCheck className="size-4" /> Login dibatasi rate limit & dicatat di admin log.</div>
       <Suspense><LoginForm adminOnly /></Suspense>
     </AuthShell>
   );

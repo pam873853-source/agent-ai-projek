@@ -27,7 +27,7 @@ export default async function LandingPage() {
     <main className="overflow-x-hidden">
       <Navbar loggedIn={!!user} />
       {status !== "ONLINE" && (
-        <div className="fixed inset-x-0 top-16 z-40 border-b border-[#3d3520] bg-[#16130b] px-5 py-2 text-center font-mono text-xs text-warn">
+        <div className="fixed inset-x-0 top-16 z-40 border-b border-warn-line bg-warn-bg px-5 py-2 text-center font-mono text-xs text-warn">
           SYSTEM {status}{message ? ` — ${message}` : ""}
         </div>
       )}

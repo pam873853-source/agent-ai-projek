@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/layout/AppShell";
 import { Badge, Card, Skeleton } from "@/components/ui/primitives";
 import { useLive } from "@/hooks/use-live";
 import { api } from "@/lib/client";
-import { AGENT_MAP, BUSY_STATUSES, type AgentId } from "@/config/agents";
+import { AGENT_MAP, BUSY_STATUSES, type AgentId, avatarStyle } from "@/config/agents";
 import { PROVIDER_META } from "@/config/providers";
 
 interface W { id: AgentId; name: string; role: string; enabled: boolean; provider: string; model: string; fallbackProvider: string | null; fallbackModel: string | null; connection: string; status: string; taskTitle: string | null; progress: number; completed: number; failed: number; description: string; personality: string; skills: string[] }
@@ -30,7 +30,7 @@ export default function WorkersPage() {
               <Card className="flex h-full flex-col transition-colors hover:border-line-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-line font-mono text-base font-semibold" style={{ background: m.palette.top }}>{w.name[0]}</span>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-line font-mono text-base font-semibold" style={avatarStyle(m.palette)}>{w.name[0]}</span>
                     <div className="min-w-0"><h3 className="font-semibold">{w.name}</h3><p className="text-xs text-muted">{w.role}</p></div>
                   </div>
                   <Badge className="shrink-0" tone={notConfigured ? "warn" : !w.enabled ? "danger" : BUSY_STATUSES.includes(status as any) ? "solid" : "default"}>

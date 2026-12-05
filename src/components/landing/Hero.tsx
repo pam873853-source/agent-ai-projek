@@ -29,7 +29,7 @@ export function Hero({ title, description, status }: { title: string; descriptio
           </h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{description}</motion.p>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }} className="mt-8 flex flex-wrap gap-3">
-            <Link href="/register" className="focus-ring group inline-flex h-12 items-center gap-2 rounded-lg bg-fg px-6 text-sm font-medium text-bg transition hover:bg-[#e6e6e6]">
+            <Link href="/register" className="focus-ring group inline-flex h-12 items-center gap-2 rounded-lg bg-fg px-6 text-sm font-medium text-bg transition hover:bg-fg-hover">
               Mulai Sekarang <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
             </Link>
             <a href="#agents" className="focus-ring inline-flex h-12 items-center rounded-lg border border-line bg-card px-6 text-sm font-medium transition hover:border-line-2">Kenali Para Agent</a>
@@ -41,7 +41,7 @@ export function Hero({ title, description, status }: { title: string; descriptio
           </div>
         </motion.div>
         <motion.div style={{ y: yVisual }} className="relative h-[380px] sm:h-[480px]">
-          <div className="absolute inset-0 rounded-3xl border border-line bg-[#0c0c0c]" />
+          <div className="absolute inset-0 rounded-3xl border border-line bg-code" />
           <div className="absolute inset-0"><HeroLineup /></div>
           <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex justify-between font-mono text-[10px] tracking-widest text-dim">
             <span>RAKA · LIANA · MISEL</span><span>BIMA · KELLY · DIMAS</span>

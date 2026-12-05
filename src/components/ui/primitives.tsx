@@ -11,10 +11,10 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button({ 
       className={clsx(
         "focus-ring inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
         size === "sm" && "h-8 px-3 text-xs", size === "md" && "h-10 px-4 text-sm", size === "lg" && "h-12 px-6 text-sm",
-        variant === "primary" && "bg-fg text-bg hover:bg-[#e6e6e6]",
+        variant === "primary" && "bg-fg text-bg hover:bg-fg-hover",
         variant === "secondary" && "border border-line bg-card text-fg hover:border-line-2 hover:bg-card-2",
         variant === "ghost" && "text-muted hover:bg-card hover:text-fg",
-        variant === "danger" && "border border-[#4a2323] bg-[#1d1212] text-danger hover:bg-[#2a1515]",
+        variant === "danger" && "border border-danger-line bg-danger-bg text-danger hover:bg-danger-bg-2",
         className,
       )} {...rest}>
       {loading && <Loader2 className="size-4 animate-spin" />}
@@ -29,7 +29,7 @@ export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
     <label className="block" htmlFor={inputId}>
       {label && <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>}
       <input ref={ref} id={inputId}
-        className={clsx("focus-ring h-10 w-full rounded-lg border bg-[#0d0d0d] px-3 text-sm text-fg placeholder:text-dim transition-colors focus:border-line-2", error ? "border-[#5a2a2a]" : "border-line", className)}
+        className={clsx("focus-ring h-10 w-full rounded-lg border bg-input px-3 text-sm text-fg placeholder:text-dim transition-colors focus:border-line-2", error ? "border-danger-line" : "border-line", className)}
         {...rest} />
       {error && <span className="mt-1 block text-xs text-danger">{error}</span>}
     </label>
@@ -40,7 +40,7 @@ export function Textarea({ label, className, ...rest }: React.TextareaHTMLAttrib
   return (
     <label className="block">
       {label && <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>}
-      <textarea className={clsx("focus-ring w-full rounded-lg border border-line bg-[#0d0d0d] p-3 text-sm text-fg placeholder:text-dim focus:border-line-2", className)} {...rest} />
+      <textarea className={clsx("focus-ring w-full rounded-lg border border-line bg-input p-3 text-sm text-fg placeholder:text-dim focus:border-line-2", className)} {...rest} />
     </label>
   );
 }
@@ -49,7 +49,7 @@ export function Select({ label, className, children, ...rest }: React.SelectHTML
   return (
     <label className="block">
       {label && <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>}
-      <select className={clsx("focus-ring h-10 w-full rounded-lg border border-line bg-[#0d0d0d] px-3 text-sm text-fg", className)} {...rest}>{children}</select>
+      <select className={clsx("focus-ring h-10 w-full rounded-lg border border-line bg-input px-3 text-sm text-fg", className)} {...rest}>{children}</select>
     </label>
   );
 }
@@ -63,8 +63,8 @@ export function Card({ className, children, ...rest }: React.HTMLAttributes<HTML
 export function Badge({ children, tone = "default", className }: { children: React.ReactNode; tone?: "default" | "ok" | "warn" | "danger" | "solid"; className?: string }) {
   return (
     <span className={clsx("inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
-      tone === "default" && "border-line text-muted", tone === "ok" && "border-[#3a3a3a] bg-[#1e1e1e] text-fg",
-      tone === "warn" && "border-[#4a4126] text-warn", tone === "danger" && "border-[#4a2323] text-danger", tone === "solid" && "border-fg bg-fg text-bg", className)}>
+      tone === "default" && "border-line text-muted", tone === "ok" && "border-line-2 bg-card-2 text-fg",
+      tone === "warn" && "border-warn-line text-warn", tone === "danger" && "border-danger-line text-danger", tone === "solid" && "border-fg bg-fg text-bg", className)}>
       {children}
     </span>
   );
@@ -77,7 +77,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label?: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
-      className={clsx("focus-ring relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-50", checked ? "border-fg bg-fg" : "border-line bg-[#0d0d0d]")}>
+      className={clsx("focus-ring relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-50", checked ? "border-fg bg-fg" : "border-line bg-input")}>
       <span className={clsx("absolute top-0.5 size-4.5 rounded-full transition-all", checked ? "left-[22px] bg-bg" : "left-0.5 bg-muted")} style={{ width: 18, height: 18 }} />
     </button>
   );
