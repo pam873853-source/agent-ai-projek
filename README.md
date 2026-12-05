@@ -1,0 +1,134 @@
+# AGENT AI — 6 PEKERJA
+
+Multi-Agent AI Workspace dengan kantor 3D bergaya pixel. Enam pekerja AI (RAKA, LIANA, MISEL, BIMA, KELLY, DIMAS) bekerja lewat API AI sungguhan, dengan backend lengkap: autentikasi berbasis sesi database, RBAC, maintenance mode, file manager, proyek ZIP, riwayat tugas, dan panel admin.
+
+## Teknologi
+
+- Next.js (App Router) + React + TypeScript, Tailwind CSS
+- Three.js, React Three Fiber, Drei, Framer Motion, Lucide
+- Route Handlers + Server-Sent Events (streaming)
+- Zod (validasi), PostgreSQL (Neon) via `pg`
+- Argon2id (`@node-rs/argon2`), AES-256-GCM untuk enkripsi API key
+- Provider AI: Anthropic, OpenAI, Google Gemini, Groq, OpenRouter
+- Vitest (unit test), Playwright (e2e)
+
+## Para pekerja
+
+| Agent | Peran | Provider default |
+|---|---|---|
+| RAKA | Frontend Coder | Anthropic (Claude) |
+| LIANA | Bug Fixer & Debugging Engineer | Anthropic / OpenAI |
+| MISEL | 3D Designer & UI/UX Specialist | Gemini |
+| BIMA | Backend Engineer | OpenAI / Anthropic |
+| KELLY | Conversation AI & Koordinator | OpenAI / Gemini |
+| DIMAS | QA Tester & Quality Assurance | Groq / Gemini |
+
+Provider dan model setiap agent bisa diubah di Admin Panel → Manage Agents. Jika API key provider belum diatur, agent berstatus **NOT CONFIGURED** dan chat mengembalikan error yang jelas, tanpa jawaban palsu.
+
+## API key: satu per PROVIDER, bukan per agent
+
+Tidak ada "API key Dimas" atau "API key Raka". Key disimpan per provider (Anthropic, OpenAI, Gemini, Groq, OpenRouter), lalu setiap agent memakai key dari provider yang dipilih. Ada dua cara mengisinya:
+
+1. Environment variable: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`.
+2. Admin Panel → API Configuration. Key dienkripsi AES-256-GCM (dari `AUTH_SECRET`) sebelum disimpan, lalu hanya ditampilkan dalam bentuk tersamar.
+
+API key tidak pernah dikirim ke browser.
+
+## Instalasi lokal
+
+Prasyarat: Node.js 20+ dan database PostgreSQL (Neon atau lokal).
+
+```bash
+git clone https://github.com/pam873853-source/agent-ai-projek.git
+cd agent-ai-projek
+npm install
+cp .env.example .env
+```
+
+Isi `.env`:
+
+```env
+DATABASE_URL=postgres://...            # connection string Neon
+AUTH_SECRET=...                         # openssl rand -base64 48
+ADMIN_USERNAME=OLPI STORE
+ADMIN_INITIAL_PASSWORD=AYAKA12          # hanya untuk login pertama
+APP_URL=http://localhost:3000
+ANTHROPIC_API_KEY=...                   # opsional, bisa juga lewat Admin Panel
+```
+
+Buat tabel dan jalankan aplikasi:
+
+```bash
+npm run db:push              # menjalankan database/schema.sql (satu file, semua tabel)
+npm run db:bootstrap-admin   # opsional: admin juga dibuat otomatis saat login pertama
+npm run dev                  # http://localhost:3000
+```
+
+Build untuk produksi: `npm run build && npm start`.
+
+## Menghubungkan Neon PostgreSQL
+
+1. Buat proyek di [neon.tech](https://neon.tech).
+2. Buka Dashboard → Connection Details, lalu salin **pooled connection string** (berakhiran `?sslmode=require`).
+3. Isi `DATABASE_URL` dengan string tersebut.
+4. Jalankan `npm run db:push`. Skema ada di **satu file**, `database/schema.sql`, dan aman dijalankan ulang (`IF NOT EXISTS`). Kamu juga bisa menempelkan isinya ke SQL Editor di Neon.
+
+## Akun admin
+
+- Admin pertama dibuat dari `ADMIN_USERNAME` dan `ADMIN_INITIAL_PASSWORD`. Kredensial tidak ditulis di kode.
+- Pada login pertama (`/admin/login`), admin **wajib mengganti password**. Sebelum diganti, semua API mengembalikan `PASSWORD_CHANGE_REQUIRED`.
+- Setelah password diganti, `ADMIN_INITIAL_PASSWORD` tidak dipakai lagi dan sebaiknya dihapus dari environment.
+
+## Keamanan
+
+- Password di-hash dengan Argon2id. Sesi disimpan di database (token di-hash SHA-256) dan dikirim lewat cookie HTTP-only, `SameSite=Lax`, dan `Secure` di produksi.
+- CSRF: setiap request API yang mengubah data wajib membawa header `Origin` yang sama dengan `APP_URL` (dicek di `src/proxy.ts`), ditambah cookie `SameSite=Lax`.
+- Rate limiting berbasis database untuk login, register, reset password, chat, dan upload.
+- RBAC (`user`, `admin`) dicek di server untuk halaman maupun API.
+- Maintenance mode ditegakkan di backend: API user mengembalikan `503 MAINTENANCE`, dashboard dialihkan ke `/maintenance`, landing page tetap bisa dibuka, dan admin tetap bisa masuk.
+- Upload ZIP: perlindungan ZIP-Slip (`../`, path absolut), batas jumlah file dan ukuran ekstraksi (anti zip-bomb), daftar ekstensi berbahaya, serta tidak ada kode dari upload yang dieksekusi.
+- Pengecekan URL oleh Dimas memiliki proteksi SSRF (IP privat/lokal diblokir).
+- `.env` ada di `.gitignore`. Jangan pernah commit secret asli.
+
+## Deploy ke Vercel
+
+1. Import repo ini di [vercel.com/new](https://vercel.com/new).
+2. Isi Environment Variables: `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_USERNAME`, `ADMIN_INITIAL_PASSWORD`, `APP_URL` (domain Vercel kamu), dan API key provider (opsional).
+3. Deploy. Jalankan `npm run db:push` sekali dari komputer lokal dengan `DATABASE_URL` Neon yang sama.
+4. Route chat memakai `maxDuration = 300`. Paket Hobby Vercel dibatasi lebih pendek, jadi jawaban panjang bisa terpotong. Gunakan paket Pro jika perlu.
+5. Jangan isi `STORAGE_PATH` di Vercel, karena file disimpan di PostgreSQL.
+
+## Struktur folder
+
+```
+database/schema.sql      satu file skema lengkap (semua tabel + seed)
+scripts/                 db-push, bootstrap-admin
+src/app/(public)         landing, about, docs, privacy, terms, maintenance
+src/app/(auth)           login, register, forgot/reset/change password
+src/app/(dashboard)      dashboard, workers, workspace, projects, files, history, settings
+src/app/admin            panel admin (agents, api-config, users, system, logs)
+src/app/api              semua Route Handler (auth, chat SSE, tasks, files, projects, admin, ...)
+src/agents               orchestrator, router, runner, definisi tiap worker
+src/lib                  db, auth, security (crypto, rate-limit, ssrf, zip), ai-providers, qa, storage
+src/components           UI: landing, office3d, chat, files, admin, layout
+tests/unit, tests/e2e    Vitest & Playwright
+```
+
+## Testing
+
+```bash
+npm test            # unit test (router, file, zip-slip, static check, crypto)
+npm run lint        # type-check TypeScript
+npm run test:e2e    # Playwright smoke test (butuh server berjalan dan: npx playwright install chromium)
+```
+
+## Keterbatasan (jujur)
+
+- **Tidak ada sandbox eksekusi kode.** Kode dari AI atau upload tidak pernah dijalankan. DIMAS melakukan analisis statis sungguhan (parser TypeScript: error sintaks, `any`, `console.log`, `eval`, secret yang ter-hardcode, dll.) dan pengecekan HTTP pada URL publik. Tidak ada Lighthouse. Tes browser Playwright hanya aktif jika `PLAYWRIGHT_ENABLED=true` di server yang memiliki Chromium (bukan Vercel).
+- **Email reset password** membutuhkan `RESEND_API_KEY` dan `EMAIL_FROM`. Tanpa keduanya, link reset dicatat di log server, atau admin bisa membuat link reset dari panel Users.
+- **Batas upload** sekitar 4 MB per file (`MAX_UPLOAD_MB`), mengikuti batas body request Vercel (4,5 MB).
+- **SSE status** tersambung ulang otomatis sekitar setiap 50 detik karena batas durasi fungsi serverless.
+- **Nama model** default bisa sudah usang seiring waktu. Ubah lewat Admin Panel → Manage Agents.
+- **Karakter 3D** dibangun dari geometri Three.js (voxel), bukan file `.glb`. Folder `public/models` disediakan bila ingin menambah model sendiri.
+- Jika pengguna menutup stream di tengah jalan, tampilan berhenti, tetapi tugas di server bisa tetap selesai dan tersimpan di riwayat.
+- Status "bekerja" pada agent hanya muncul ketika tugas benar-benar sedang diproses di backend. Tanpa API key, statusnya NOT CONFIGURED.
