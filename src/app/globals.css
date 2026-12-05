@@ -25,6 +25,10 @@
 
 :root { color-scheme: dark; }
 html, body { background: var(--color-bg); color: var(--color-fg); }
+/* disable double-tap / pinch zoom; keep normal scrolling */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* iOS zooms into inputs with font-size < 16px — keep 16px on small screens */
+@media (max-width: 767px) { input, textarea, select { font-size: 16px !important; } }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 ::selection { background: #ffffff; color: #080808; }
 

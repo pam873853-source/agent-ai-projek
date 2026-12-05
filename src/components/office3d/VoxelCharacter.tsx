@@ -44,6 +44,7 @@ export function VoxelCharacter({ meta, status, talking, mode = "seated", wander,
   const dots = useRef<THREE.Group>(null);
   const walkState = useRef({ blend: 0, angle: 0 });
   const p = meta.palette;
+  const female = meta.gender === "female";
   const phase = useMemo(() => index * 1.7, [index]);
 
   useFrame((state, delta) => {
@@ -124,17 +125,24 @@ export function VoxelCharacter({ meta, status, talking, mode = "seated", wander,
     <group ref={root} position={seatPosition}>
       <group ref={body}>
         {/* legs (pivot at hip) */}
-        <group ref={legL} position={[-0.12, 0.6, 0]}>
-          <Box size={[0.18, 0.5, 0.2]} position={[0, -0.25, 0]} color={p.bottom} />
-          <Box size={[0.19, 0.1, 0.26]} position={[0, -0.55, -0.03]} color="#0a0a0a" />
+        <group ref={legL} position={[female ? -0.1 : -0.12, 0.6, 0]}>
+          <Box size={female ? [0.14, 0.5, 0.16] : [0.18, 0.5, 0.2]} position={[0, -0.25, 0]} color={female ? "#1b1b1b" : p.bottom} />
+          <Box size={female ? [0.15, 0.08, 0.22] : [0.19, 0.1, 0.26]} position={[0, -0.55, -0.03]} color="#0a0a0a" />
         </group>
-        <group ref={legR} position={[0.12, 0.6, 0]}>
-          <Box size={[0.18, 0.5, 0.2]} position={[0, -0.25, 0]} color={p.bottom} />
-          <Box size={[0.19, 0.1, 0.26]} position={[0, -0.55, -0.03]} color="#0a0a0a" />
+        <group ref={legR} position={[female ? 0.1 : 0.12, 0.6, 0]}>
+          <Box size={female ? [0.14, 0.5, 0.16] : [0.18, 0.5, 0.2]} position={[0, -0.25, 0]} color={female ? "#1b1b1b" : p.bottom} />
+          <Box size={female ? [0.15, 0.08, 0.22] : [0.19, 0.1, 0.26]} position={[0, -0.55, -0.03]} color="#0a0a0a" />
         </group>
 
         {/* torso */}
-        <Box size={[0.52, 0.6, 0.3]} position={[0, 0.9, 0]} color={p.top} />
+        <Box size={female ? [0.46, 0.6, 0.28] : [0.52, 0.6, 0.3]} position={[0, 0.9, 0]} color={p.top} />
+        {female && (<>
+          {/* skirt */}
+          <Box size={[0.54, 0.26, 0.36]} position={[0, 0.56, 0]} color={p.bottom} />
+          <Box size={[0.58, 0.04, 0.4]} position={[0, 0.44, 0]} color={p.bottom} />
+          {/* waist belt */}
+          <Box size={[0.47, 0.04, 0.29]} position={[0, 0.7, 0]} color="#0c0c0c" />
+        </>)}
         {meta.outfit === "hoodie" && (<>
           <Box size={[0.46, 0.28, 0.12]} position={[0, 1.22, 0.17]} color={p.top} />
           <Box size={[0.03, 0.2, 0.02]} position={[-0.07, 1.05, -0.16]} color={p.accent} />
@@ -160,12 +168,12 @@ export function VoxelCharacter({ meta, status, talking, mode = "seated", wander,
         {meta.outfit === "headset" && <Box size={[0.4, 0.06, 0.02]} position={[0, 1.08, -0.16]} color={p.accent} />}
 
         {/* arms (pivot at shoulder) */}
-        <group ref={armL} position={[-0.34, 1.15, 0]}>
-          <Box size={[0.15, 0.5, 0.17]} position={[0, -0.24, 0]} color={p.top} />
+        <group ref={armL} position={[female ? -0.31 : -0.34, 1.15, 0]}>
+          <Box size={female ? [0.13, 0.5, 0.15] : [0.15, 0.5, 0.17]} position={[0, -0.24, 0]} color={p.top} />
           <Box size={[0.14, 0.1, 0.15]} position={[0, -0.53, 0]} color={p.skin} />
         </group>
-        <group ref={armR} position={[0.34, 1.15, 0]}>
-          <Box size={[0.15, 0.5, 0.17]} position={[0, -0.24, 0]} color={p.top} />
+        <group ref={armR} position={[female ? 0.31 : 0.34, 1.15, 0]}>
+          <Box size={female ? [0.13, 0.5, 0.15] : [0.15, 0.5, 0.17]} position={[0, -0.24, 0]} color={p.top} />
           <Box size={[0.14, 0.1, 0.15]} position={[0, -0.53, 0]} color={p.skin} />
           {meta.id === "dimas" && <Box size={[0.18, 0.24, 0.02]} position={[0, -0.6, -0.1]} color="#f0f0f0" />}
         </group>
@@ -175,16 +183,40 @@ export function VoxelCharacter({ meta, status, talking, mode = "seated", wander,
           <Box size={[0.42, 0.42, 0.42]} position={[0, 0.21, 0]} color={p.skin} />
           {/* hair */}
           <Box size={[0.44, 0.12, 0.44]} position={[0, 0.44, 0]} color={p.hair} />
-          <Box size={[0.44, 0.3, 0.08]} position={[0, 0.3, 0.19]} color={p.hair} />
-          {meta.id === "liana" && <Box size={[0.46, 0.5, 0.1]} position={[0, 0.12, 0.2]} color={p.hair} />}
-          {meta.id === "misel" && <Box size={[0.12, 0.12, 0.12]} position={[0.16, 0.5, 0.12]} color={p.hair} />}
-          {meta.id === "kelly" && <Box size={[0.16, 0.2, 0.16]} position={[0, 0.42, 0.28]} color={p.hair} />}
+          {female ? (<>
+            {/* long hair: back panel down to the shoulders + side strands + fringe */}
+            <Box size={[0.48, 0.66, 0.1]} position={[0, 0.12, 0.2]} color={p.hair} />
+            <Box size={[0.06, 0.52, 0.34]} position={[-0.235, 0.17, 0.05]} color={p.hair} />
+            <Box size={[0.06, 0.52, 0.34]} position={[0.235, 0.17, 0.05]} color={p.hair} />
+            <Box size={[0.44, 0.08, 0.04]} position={[0, 0.37, face - 0.005]} color={p.hair} castShadow={false} />
+            <Box size={[0.1, 0.14, 0.04]} position={[-0.17, 0.3, face - 0.005]} color={p.hair} castShadow={false} />
+            <Box size={[0.1, 0.14, 0.04]} position={[0.17, 0.3, face - 0.005]} color={p.hair} castShadow={false} />
+          </>) : (<>
+            {/* short hair */}
+            <Box size={[0.44, 0.22, 0.08]} position={[0, 0.34, 0.19]} color={p.hair} />
+            <Box size={[0.04, 0.16, 0.2]} position={[-0.22, 0.34, 0.06]} color={p.hair} />
+            <Box size={[0.04, 0.16, 0.2]} position={[0.22, 0.34, 0.06]} color={p.hair} />
+            <Box size={[0.44, 0.05, 0.05]} position={[0, 0.405, face - 0.01]} color={p.hair} castShadow={false} />
+          </>)}
+          {meta.id === "liana" && <Box size={[0.16, 0.06, 0.04]} position={[0.1, 0.43, face - 0.01]} color="#f0f0f0" castShadow={false} />}
+          {meta.id === "misel" && <Box size={[0.16, 0.16, 0.16]} position={[0, 0.52, 0.16]} color={p.hair} />}
+          {meta.id === "kelly" && (<>
+            <Box size={[0.16, 0.16, 0.14]} position={[0, 0.4, 0.3]} color={p.hair} />
+            <Box size={[0.12, 0.34, 0.12]} position={[0, 0.16, 0.34]} color={p.hair} />
+          </>)}
+          {meta.id === "bima" && <Box size={[0.3, 0.06, 0.2]} position={[0.04, 0.5, -0.04]} color={p.hair} />}
           {/* eyes */}
           <Box size={[0.06, 0.07, 0.02]} position={[-0.09, 0.24, face]} color="#050505" castShadow={false} />
           <Box size={[0.06, 0.07, 0.02]} position={[0.09, 0.24, face]} color="#050505" castShadow={false} />
+          {female && (<>
+            <Box size={[0.09, 0.02, 0.02]} position={[-0.1, 0.29, face - 0.002]} color="#050505" castShadow={false} />
+            <Box size={[0.09, 0.02, 0.02]} position={[0.1, 0.29, face - 0.002]} color="#050505" castShadow={false} />
+            <Box size={[0.06, 0.03, 0.01]} position={[-0.14, 0.15, face - 0.002]} color="#b9b9b9" castShadow={false} />
+            <Box size={[0.06, 0.03, 0.01]} position={[0.14, 0.15, face - 0.002]} color="#b9b9b9" castShadow={false} />
+          </>)}
           <mesh ref={mouth} position={[0, 0.11, face]}>
-            <boxGeometry args={[0.1, 0.025, 0.02]} />
-            <meshStandardMaterial color="#2a2a2a" />
+            <boxGeometry args={female ? [0.08, 0.025, 0.02] : [0.1, 0.025, 0.02]} />
+            <meshStandardMaterial color={female ? "#4a4a4a" : "#2a2a2a"} />
           </mesh>
           {meta.id === "raka" && (<>
             <Box size={[0.13, 0.1, 0.02]} position={[-0.09, 0.24, face - 0.012]} color="#0a0a0a" castShadow={false} />
@@ -194,11 +226,11 @@ export function VoxelCharacter({ meta, status, talking, mode = "seated", wander,
             <Box size={[0.1, 0.08, 0.016]} position={[0.09, 0.24, face - 0.024]} color="#dddddd" emissive="#666666" castShadow={false} />
           </>)}
           {(meta.id === "misel" || meta.id === "kelly") && (<>
-            <Box size={[0.5, 0.05, 0.08]} position={[0, 0.5, 0]} color="#0d0d0d" />
-            <Box size={[0.06, 0.16, 0.14]} position={[-0.24, 0.24, 0]} color="#0d0d0d" />
-            <Box size={[0.06, 0.16, 0.14]} position={[0.24, 0.24, 0]} color="#0d0d0d" />
+            <Box size={[0.6, 0.05, 0.08]} position={[0, 0.52, 0]} color="#0d0d0d" />
+            <Box size={[0.06, 0.16, 0.14]} position={[female ? -0.285 : -0.24, 0.24, 0]} color="#0d0d0d" />
+            <Box size={[0.06, 0.16, 0.14]} position={[female ? 0.285 : 0.24, 0.24, 0]} color="#0d0d0d" />
           </>)}
-          {meta.id === "kelly" && <Box size={[0.03, 0.03, 0.2]} position={[-0.2, 0.14, -0.1]} color="#0d0d0d" />}
+          {meta.id === "kelly" && <Box size={[0.03, 0.03, 0.2]} position={[-0.25, 0.14, -0.1]} color="#0d0d0d" />}
           {meta.id === "kelly" && <Box size={[0.05, 0.05, 0.05]} position={[-0.17, 0.13, -0.22]} color="#ffffff" emissive="#ffffff" />}
           {/* thinking dots */}
           <group ref={dots} position={[0.3, 0.6, 0]} visible={false}>

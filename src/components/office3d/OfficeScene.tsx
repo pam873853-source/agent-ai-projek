@@ -155,7 +155,7 @@ function SceneContent({ agents, selected, onSelect, calm, lowPower }: SceneProps
         <Station key={m.id} meta={m} state={map.get(m.id)} selected={selected === m.id} onSelect={onSelect} calm={calm} index={i} showLabel={showLabels} />
       ))}
       {!lowPower && <ContactShadows position={[0, 0.005, 0]} opacity={0.5} scale={20} blur={2.2} far={4} resolution={512} />}
-      <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={3} maxDistance={18} maxPolarAngle={Math.PI / 2.15} minPolarAngle={0.35} target={[0, 0.6, 0.2]} />
+      <OrbitControls ref={controls} makeDefault enablePan={false} enableZoom={false} minDistance={3} maxDistance={18} maxPolarAngle={Math.PI / 2.15} minPolarAngle={0.35} target={[0, 0.6, 0.2]} />
       <CameraRig selected={selected} controls={controls} />
     </>
   );

@@ -16,7 +16,7 @@ export function proxy(req: NextRequest) {
   if (pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(method)) {
     const origin = req.headers.get("origin");
     const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-    const allowed = new Set([host && `https://${host}`, host && `http://${host}`, process.env.APP_URL?.replace(/\/$/, "")].filter(Boolean));
+    const allowed = new Set([host && `https://${host}`, host && `http://${host}`, process.env.APP_URL?.replace(/\/$/, ""), "https://agent-ai-projek.vercel.app"].filter(Boolean));
     if (!origin || !allowed.has(origin)) {
       return NextResponse.json({ error: "CSRF check failed (origin tidak valid)" }, { status: 403 });
     }

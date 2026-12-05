@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
+import { GithubIcon, WhatsappIcon } from "@/components/ui/SocialIcons";
+import { SITE } from "@/config/site";
 
 const LINKS = [
   { href: "/#home", label: "Home" },
@@ -30,6 +32,8 @@ export function Navbar({ loggedIn }: { loggedIn?: boolean }) {
           ))}
         </ul>
         <div className="hidden items-center gap-2 md:flex">
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="focus-ring grid size-9 place-items-center rounded-lg text-muted transition hover:text-fg"><GithubIcon /></a>
+          <a href={SITE.whatsappChannel} target="_blank" rel="noopener noreferrer" aria-label="Saluran WhatsApp" className="focus-ring grid size-9 place-items-center rounded-lg text-muted transition hover:text-fg"><WhatsappIcon /></a>
           {loggedIn ? (
             <Link href="/dashboard" className="focus-ring rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg transition hover:bg-[#e6e6e6]">Dashboard</Link>
           ) : (<>
@@ -46,6 +50,10 @@ export function Navbar({ loggedIn }: { loggedIn?: boolean }) {
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="glass overflow-hidden border-b border-line md:hidden">
             <div className="flex flex-col gap-1 px-5 py-4">
               {LINKS.map((l) => <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-sm text-muted hover:bg-card hover:text-fg">{l.label}</a>)}
+              <div className="mt-1 grid grid-cols-2 gap-2">
+                <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-lg border border-line py-3 text-sm text-muted"><GithubIcon /> GitHub</a>
+                <a href={SITE.whatsappChannel} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-lg border border-line py-3 text-sm text-muted"><WhatsappIcon /> WhatsApp</a>
+              </div>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {loggedIn ? <Link href="/dashboard" className="col-span-2 rounded-lg bg-fg py-3 text-center text-sm font-medium text-bg">Dashboard</Link> : (<>
                   <Link href="/login" className="rounded-lg border border-line py-3 text-center text-sm">Login</Link>

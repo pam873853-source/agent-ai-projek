@@ -1,5 +1,9 @@
 # AGENT AI — 6 PEKERJA
 
+- Live: [agent-ai-projek.vercel.app](https://agent-ai-projek.vercel.app)
+- GitHub: [github.com/pam873853-source](https://github.com/pam873853-source)
+- Saluran WhatsApp: [whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o](https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o)
+
 Multi-Agent AI Workspace dengan kantor 3D bergaya pixel. Enam pekerja AI (RAKA, LIANA, MISEL, BIMA, KELLY, DIMAS) bekerja lewat API AI sungguhan, dengan backend lengkap: autentikasi berbasis sesi database, RBAC, maintenance mode, file manager, proyek ZIP, riwayat tugas, dan panel admin.
 
 ## Teknologi
@@ -16,12 +20,12 @@ Multi-Agent AI Workspace dengan kantor 3D bergaya pixel. Enam pekerja AI (RAKA, 
 
 | Agent | Peran | Provider default |
 |---|---|---|
-| RAKA | Frontend Coder | Anthropic (Claude) |
-| LIANA | Bug Fixer & Debugging Engineer | Anthropic / OpenAI |
-| MISEL | 3D Designer & UI/UX Specialist | Gemini |
-| BIMA | Backend Engineer | OpenAI / Anthropic |
-| KELLY | Conversation AI & Koordinator | OpenAI / Gemini |
-| DIMAS | QA Tester & Quality Assurance | Groq / Gemini |
+| RAKA (cowok) | Frontend Coder | Anthropic (Claude) |
+| LIANA (cewek) | Bug Fixer & Debugging Engineer | Anthropic / OpenAI |
+| MISEL (cewek) | 3D Designer & UI/UX Specialist | Gemini |
+| BIMA (cowok) | Backend Engineer | OpenAI / Anthropic |
+| KELLY (cewek) | Conversation AI & Koordinator | OpenAI / Gemini |
+| DIMAS (cowok) | QA Tester & Quality Assurance | Groq / Gemini |
 
 Provider dan model setiap agent bisa diubah di Admin Panel → Manage Agents. Jika API key provider belum diatur, agent berstatus **NOT CONFIGURED** dan chat mengembalikan error yang jelas, tanpa jawaban palsu.
 
@@ -53,7 +57,7 @@ AUTH_SECRET=...                         # openssl rand -base64 48
 ENCRYPTION_KEY=...                      # openssl rand -hex 32 (enkripsi API key di database)
 ADMIN_USERNAME=OLPI STORE
 ADMIN_INITIAL_PASSWORD=...              # password awal admin, hanya untuk login pertama
-APP_URL=http://localhost:3000
+APP_URL=http://localhost:3000          # produksi: https://agent-ai-projek.vercel.app
 ANTHROPIC_API_KEY=...                   # opsional, bisa juga lewat Admin Panel
 ```
 
@@ -95,7 +99,7 @@ Build untuk produksi: `npm run build && npm start`.
 ## Deploy ke Vercel
 
 1. Import repo ini di [vercel.com/new](https://vercel.com/new).
-2. Isi Environment Variables: `DATABASE_URL`, `AUTH_SECRET`, `ENCRYPTION_KEY`, `ADMIN_USERNAME`, `ADMIN_INITIAL_PASSWORD`, `APP_URL` (domain Vercel kamu), dan API key provider (opsional).
+2. Isi Environment Variables: `DATABASE_URL`, `AUTH_SECRET`, `ENCRYPTION_KEY`, `ADMIN_USERNAME`, `ADMIN_INITIAL_PASSWORD`, `APP_URL=https://agent-ai-projek.vercel.app`, dan API key provider (opsional).
 3. Deploy. Jalankan `npm run db:push` sekali dari komputer lokal dengan `DATABASE_URL` Neon yang sama.
 4. `vercel.json` sudah disertakan (region `sin1` Singapura, dekat Neon `ap-southeast-1`, header keamanan, dan batas durasi fungsi). Route chat memakai `maxDuration = 300`. Paket Hobby Vercel dibatasi lebih pendek, jadi jawaban panjang bisa terpotong. Gunakan paket Pro jika perlu.
 5. Jangan isi `STORAGE_PATH` di Vercel, karena file disimpan di PostgreSQL.
