@@ -51,23 +51,38 @@ export function TaskHistory() {
         {!list ? <div className="space-y-2 p-4">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-10" />)}</div>
           : list.length === 0 ? <EmptyState title="Belum ada tugas" body="Tugas muncul di sini setelah agent menjalankan perintah Anda." />
           : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-sm">
-                <thead className="border-b border-line text-left text-xs text-muted"><tr><th className="px-4 py-3 font-medium">Tugas</th><th className="px-4 py-3 font-medium">Agent</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3 font-medium">Provider</th><th className="px-4 py-3 font-medium">Durasi</th><th className="px-4 py-3 font-medium">Waktu</th></tr></thead>
+            <>
+            {/* mobile & tablet: stacked cards, no horizontal scrolling */}
+            <ul className="divide-y divide-line lg:hidden">
+              {list.map((t) => (
+                <li key={t.id}>
+                  <button onClick={() => router.replace(`/history?task=${t.id}`)} className="block w-full px-4 py-3 text-left hover:bg-card-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="min-w-0 flex-1 truncate text-sm">{t.title}</p>
+                      <Badge className="shrink-0" tone={tone(t.status)}>{t.status}</Badge>
+                    </div>
+                    {t.error && <p className="mt-1 truncate text-xs text-danger">{t.error}</p>}
+                    <p className="mt-1.5 truncate font-mono text-[11px] text-muted">{t.agent_id.toUpperCase()} · {t.provider_used ? `${t.provider_used}/${t.model_used}` : "—"} · {dur(t)} · {timeAgo(t.created_at)}</p>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <table className="hidden w-full table-fixed text-sm lg:table">
+                <thead className="border-b border-line text-left text-xs text-muted"><tr><th className="w-[38%] px-4 py-3 font-medium">Tugas</th><th className="px-4 py-3 font-medium">Agent</th><th className="px-4 py-3 font-medium">Status</th><th className="hidden px-4 py-3 font-medium xl:table-cell">Provider</th><th className="px-4 py-3 font-medium">Durasi</th><th className="px-4 py-3 font-medium">Waktu</th></tr></thead>
                 <tbody>
                   {list.map((t) => (
                     <tr key={t.id} onClick={() => { router.replace(`/history?task=${t.id}`); }} className="cursor-pointer border-b border-line/60 last:border-0 hover:bg-card-2">
-                      <td className="max-w-xs truncate px-4 py-3">{t.title}{t.error && <p className="truncate text-xs text-danger">{t.error}</p>}</td>
-                      <td className="px-4 py-3 font-mono text-xs">{t.agent_id.toUpperCase()}<span className="block text-[10px] text-dim">oleh {t.assigned_by}</span></td>
+                      <td className="truncate px-4 py-3">{t.title}{t.error && <p className="truncate text-xs text-danger">{t.error}</p>}</td>
+                      <td className="px-4 py-3 font-mono text-xs">{t.agent_id.toUpperCase()}<span className="block truncate text-[10px] text-dim">oleh {t.assigned_by}</span></td>
                       <td className="px-4 py-3"><Badge tone={tone(t.status)}>{t.status}</Badge></td>
-                      <td className="px-4 py-3 font-mono text-xs text-muted">{t.provider_used ? `${t.provider_used}/${t.model_used}` : "—"}</td>
+                      <td className="hidden truncate px-4 py-3 font-mono text-xs text-muted xl:table-cell">{t.provider_used ? `${t.provider_used}/${t.model_used}` : "—"}</td>
                       <td className="px-4 py-3 font-mono text-xs text-muted">{dur(t)}</td>
-                      <td className="px-4 py-3 text-xs text-muted">{timeAgo(t.created_at)}</td>
+                      <td className="truncate px-4 py-3 text-xs text-muted">{timeAgo(t.created_at)}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+            </table>
+            </>
           )}
       </Card>
       <Modal open={!!detail} onClose={() => { setDetail(null); router.replace("/history"); }} title={detail?.task.title ?? ""} wide>

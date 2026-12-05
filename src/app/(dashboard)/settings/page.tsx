@@ -51,12 +51,12 @@ export default function SettingsPage() {
           <div className="mt-4"><ChangePasswordForm /></div>
         </Card>
         <Card>
-          <div className="flex items-center justify-between"><h2 className="font-semibold">Session aktif</h2><Button size="sm" variant="secondary" onClick={() => revoke()}>Cabut session lain</Button></div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Session aktif</h2><Button size="sm" variant="secondary" onClick={() => revoke()}>Cabut session lain</Button></div>
           <div className="mt-4 divide-y divide-line">
             {!sessions ? <Skeleton className="h-20" /> : sessions.map((s) => (
               <div key={s.id} className="flex items-center gap-3 py-3">
                 <Monitor className="size-4 shrink-0 text-muted" />
-                <div className="min-w-0 flex-1"><p className="truncate text-sm">{s.user_agent ?? "Perangkat tidak dikenal"}</p><p className="font-mono text-[10px] text-dim">{s.ip ?? "—"} · aktif {timeAgo(s.last_seen_at)}</p></div>
+                <div className="min-w-0 flex-1"><p className="truncate text-sm">{s.user_agent ?? "Perangkat tidak dikenal"}</p><p className="truncate font-mono text-[10px] text-dim">{s.ip ?? "—"} · aktif {timeAgo(s.last_seen_at)}</p></div>
                 {s.current ? <Badge tone="ok">INI</Badge> : <button onClick={() => revoke(s.id)} className="grid size-8 place-items-center rounded text-muted hover:text-danger" aria-label="Cabut"><Trash2 className="size-4" /></button>}
               </div>
             ))}
@@ -67,7 +67,7 @@ export default function SettingsPage() {
           <p className="mt-1 text-xs text-muted">API key dikelola admin di server. Nilai key tidak pernah dikirim ke browser.</p>
           <div className="mt-4 space-y-2">
             {!providers ? <Skeleton className="h-24" /> : providers.map((p) => (
-              <div key={p.provider} className="flex justify-between text-sm"><span className="text-muted">{PROVIDER_META[p.provider as keyof typeof PROVIDER_META]?.label}</span><span className={`font-mono text-xs ${p.configured ? "" : "text-warn"}`}>{p.configured ? "CONFIGURED" : "NOT CONFIGURED"}</span></div>
+              <div key={p.provider} className="flex justify-between gap-3 text-sm"><span className="text-muted">{PROVIDER_META[p.provider as keyof typeof PROVIDER_META]?.label}</span><span className={`font-mono text-xs ${p.configured ? "" : "text-warn"}`}>{p.configured ? "CONFIGURED" : "NOT CONFIGURED"}</span></div>
             ))}
           </div>
         </Card>

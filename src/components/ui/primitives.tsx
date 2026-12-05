@@ -55,7 +55,9 @@ export function Select({ label, className, children, ...rest }: React.SelectHTML
 }
 
 export function Card({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={clsx("card p-5", className)} {...rest}>{children}</div>;
+  // a custom padding (e.g. "p-0") passed via className replaces the default p-5
+  const customPad = /(^|\s)p-\d/.test(className ?? "");
+  return <div className={clsx("card", !customPad && "p-5", className)} {...rest}>{children}</div>;
 }
 
 export function Badge({ children, tone = "default", className }: { children: React.ReactNode; tone?: "default" | "ok" | "warn" | "danger" | "solid"; className?: string }) {

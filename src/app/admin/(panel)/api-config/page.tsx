@@ -45,16 +45,26 @@ export default function ApiConfig() {
       <Card className="overflow-hidden p-0">
         <h2 className="border-b border-line px-5 py-3 font-semibold">Penggunaan API</h2>
         {!usage ? <Skeleton className="m-4 h-24" /> : usage.byProvider.length === 0 ? <p className="p-5 text-sm text-muted">Belum ada request API.</p> : (
-          <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">
+          <>
+          <ul className="divide-y divide-line md:hidden">
+            {usage.byProvider.map((r: any) => (
+              <li key={r.provider + r.model} className="px-5 py-3 font-mono text-xs">
+                <p className="truncate text-fg">{r.provider} / {r.model}</p>
+                <p className="mt-1 text-muted">{r.requests} req · {r.errors} error · {r.input_tokens}/{r.output_tokens} token · {r.avg_latency} ms</p>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block"><table className="w-full table-fixed text-sm">
             <thead className="text-left text-xs text-muted"><tr>{["Provider", "Model", "Requests", "Errors", "Token in", "Token out", "Avg latency"].map((h) => <th key={h} className="px-5 py-2 font-medium">{h}</th>)}</tr></thead>
-            <tbody>{usage.byProvider.map((r: any) => <tr key={r.provider + r.model} className="border-t border-line/60 font-mono text-xs"><td className="px-5 py-2">{r.provider}</td><td className="px-5 py-2">{r.model}</td><td className="px-5 py-2">{r.requests}</td><td className="px-5 py-2">{r.errors}</td><td className="px-5 py-2">{r.input_tokens}</td><td className="px-5 py-2">{r.output_tokens}</td><td className="px-5 py-2">{r.avg_latency} ms</td></tr>)}</tbody>
+            <tbody>{usage.byProvider.map((r: any) => <tr key={r.provider + r.model} className="border-t border-line/60 font-mono text-xs"><td className="px-5 py-2">{r.provider}</td><td className="truncate px-5 py-2">{r.model}</td><td className="px-5 py-2">{r.requests}</td><td className="px-5 py-2">{r.errors}</td><td className="px-5 py-2">{r.input_tokens}</td><td className="px-5 py-2">{r.output_tokens}</td><td className="px-5 py-2">{r.avg_latency} ms</td></tr>)}</tbody>
           </table></div>
+          </>
         )}
       </Card>
       {usage?.errors?.length > 0 && (
         <Card>
           <h2 className="mb-3 font-semibold">Error API terbaru</h2>
-          <div className="max-h-80 space-y-2 overflow-y-auto font-mono text-xs">{usage.errors.map((e: any) => <p key={e.id} className="text-muted"><span className="text-dim">{timeAgo(e.created_at)}</span> {e.agent_id?.toUpperCase()} {e.provider}/{e.model} — <span className="text-danger">{e.error}</span></p>)}</div>
+          <div className="max-h-80 space-y-2 overflow-y-auto font-mono text-xs">{usage.errors.map((e: any) => <p key={e.id} className="break-words text-muted"><span className="text-dim">{timeAgo(e.created_at)}</span> {e.agent_id?.toUpperCase()} {e.provider}/{e.model} — <span className="text-danger">{e.error}</span></p>)}</div>
         </Card>
       )}
     </div>

@@ -232,10 +232,10 @@ export function Workspace() {
       <section className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-2 border-b border-line px-3 py-2 sm:px-4">
           <button onClick={() => setShowList(true)} className="focus-ring grid size-9 place-items-center rounded-lg border border-line lg:hidden" aria-label="Riwayat percakapan"><PanelLeft className="size-4" /></button>
-          <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto py-1" role="radiogroup" aria-label="Pilih agent">
+          <div className="flex min-w-0 flex-1 flex-wrap gap-1 py-1" role="radiogroup" aria-label="Pilih agent">
             {(["auto", ...AGENTS.map((a) => a.id)] as const).map((id) => (
               <button key={id} role="radio" aria-checked={agent === id} onClick={() => setAgent(id as any)}
-                className={clsx("focus-ring shrink-0 rounded-lg border px-3 py-1.5 text-xs transition", agent === id ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-line-2 hover:text-fg")}>
+                className={clsx("focus-ring rounded-lg border px-2.5 py-1.5 text-xs transition sm:px-3", agent === id ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-line-2 hover:text-fg")}>
                 {id === "auto" ? "AUTO · Kelly" : AGENT_MAP[id as AgentId].name}
               </button>
             ))}
