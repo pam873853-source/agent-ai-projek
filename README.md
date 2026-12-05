@@ -95,7 +95,7 @@ Build untuk produksi: `npm run build && npm start`.
 1. Import repo ini di [vercel.com/new](https://vercel.com/new).
 2. Isi Environment Variables: `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_USERNAME`, `ADMIN_INITIAL_PASSWORD`, `APP_URL` (domain Vercel kamu), dan API key provider (opsional).
 3. Deploy. Jalankan `npm run db:push` sekali dari komputer lokal dengan `DATABASE_URL` Neon yang sama.
-4. Route chat memakai `maxDuration = 300`. Paket Hobby Vercel dibatasi lebih pendek, jadi jawaban panjang bisa terpotong. Gunakan paket Pro jika perlu.
+4. `vercel.json` sudah disertakan (region `sin1` Singapura, dekat Neon `ap-southeast-1`, header keamanan, dan batas durasi fungsi). Route chat memakai `maxDuration = 300`. Paket Hobby Vercel dibatasi lebih pendek, jadi jawaban panjang bisa terpotong. Gunakan paket Pro jika perlu.
 5. Jangan isi `STORAGE_PATH` di Vercel, karena file disimpan di PostgreSQL.
 
 ## Struktur folder
