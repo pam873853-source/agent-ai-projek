@@ -11,6 +11,6 @@ coverage
 .vercel
 next-env.d.ts
 *.tsbuildinfo
-storage/
+/storage/
 test-results/
 playwright-report/
