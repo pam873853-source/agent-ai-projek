@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, Bot, Gauge, FolderKanban, FolderTree, History, LayoutDashboard, MessagesSquare, Settings, ShieldCheck, X } from "lucide-react";
+import { BookOpen, Bot, Gauge, FolderKanban, FolderTree, History, LayoutDashboard, Loader2, LogOut, MessagesSquare, UserRound, Settings, ShieldCheck, X } from "lucide-react";
 import clsx from "clsx";
 import { Logo } from "@/components/ui/logo";
 import { GithubIcon, WhatsappIcon } from "@/components/ui/SocialIcons";
 import { SITE } from "@/config/site";
+import { api } from "@/lib/client";
 
 export const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -41,6 +43,40 @@ function NavList({ isAdmin, onNavigate }: { isAdmin: boolean; onNavigate?: () =>
   );
 }
 
+type SidebarUser = { name: string; username: string; role: string };
+
+/** Kartu profil + link Profil + tombol Logout di bagian bawah sidebar. */
+function ProfileCard({ user, onNavigate }: { user: SidebarUser; onNavigate?: () => void }) {
+  const router = useRouter();
+  const path = usePathname();
+  const [busy, setBusy] = useState(false);
+  const logout = async () => {
+    if (!confirm("Keluar dari akun ini?")) return;
+    setBusy(true);
+    await api("/api/auth/logout", { method: "POST", json: {} }).catch(() => {});
+    router.replace(user.role === "ADMIN" && path.startsWith("/admin") ? "/admin/login" : "/login");
+    router.refresh();
+  };
+  const initials = (user.name || user.username).trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  return (
+    <div className="mt-3 rounded-xl border border-line bg-card p-2">
+      <Link href="/settings" onClick={onNavigate} className="focus-ring flex items-center gap-3 rounded-lg p-1.5 hover:bg-card-2" title="Buka profil">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-bg font-mono text-xs font-semibold">{initials || <UserRound className="size-4" />}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">{user.name || user.username}</span>
+          <span className="block truncate text-[11px] text-muted">@{user.username} · {user.role}</span>
+        </span>
+      </Link>
+      <div className="mt-1.5 grid grid-cols-2 gap-1">
+        <Link href="/settings" onClick={onNavigate} className="focus-ring flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs text-muted hover:bg-card-2 hover:text-fg"><UserRound className="size-3.5" />Profil</Link>
+        <button onClick={logout} disabled={busy} className="focus-ring flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs text-danger hover:bg-card-2 disabled:opacity-50">
+          {busy ? <Loader2 className="size-3.5 animate-spin" /> : <LogOut className="size-3.5" />}Logout
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function SocialLinks() {
   const cls = "focus-ring flex h-9 items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-card/60 hover:text-fg";
   return (
@@ -51,13 +87,14 @@ function SocialLinks() {
   );
 }
 
-export function Sidebar({ isAdmin, open, onClose }: { isAdmin: boolean; open: boolean; onClose: () => void }) {
+export function Sidebar({ user, isAdmin, open, onClose }: { user: SidebarUser; isAdmin: boolean; open: boolean; onClose: () => void }) {
   return (
     <>
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-sidebar px-3 py-4 lg:flex">
         <div className="mb-6 px-2"><Logo href="/dashboard" /></div>
         <div className="min-h-0 flex-1 overflow-y-auto"><NavList isAdmin={isAdmin} /></div>
         <SocialLinks />
+        <ProfileCard user={user} />
         <p className="mt-3 px-3 font-mono text-[10px] tracking-widest text-dim">AGENT AI · v1.0</p>
       </aside>
       <AnimatePresence>
@@ -72,6 +109,7 @@ export function Sidebar({ isAdmin, open, onClose }: { isAdmin: boolean; open: bo
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto"><NavList isAdmin={isAdmin} onNavigate={onClose} /></div>
               <SocialLinks />
+              <ProfileCard user={user} onNavigate={onClose} />
             </motion.aside>
           </motion.div>
         )}

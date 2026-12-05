@@ -10,7 +10,7 @@ export function AppShell({ user, children }: { user: { name: string; username: s
   return (
     <LiveProvider isAdmin={isAdmin}>
       <div className="flex min-h-dvh">
-        <Sidebar isAdmin={isAdmin} open={open} onClose={() => setOpen(false)} />
+        <Sidebar user={user} isAdmin={isAdmin} open={open} onClose={() => setOpen(false)} />
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar user={user} onMenu={() => setOpen(true)} />
           <main className="min-w-0 flex-1">{children}</main>

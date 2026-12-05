@@ -1,6 +1,6 @@
 "use client";
-import { forwardRef } from "react";
-import { Loader2 } from "lucide-react";
+import { forwardRef, useState } from "react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import clsx from "clsx";
 
 type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" | "lg"; loading?: boolean };
@@ -23,14 +23,25 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button({ 
   );
 });
 
-export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { label?: string; error?: string }>(function Input({ label, error, className, id, ...rest }, ref) {
+export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { label?: string; error?: string }>(function Input({ label, error, className, id, type, ...rest }, ref) {
   const inputId = id ?? rest.name;
+  const isPassword = type === "password";
+  const [show, setShow] = useState(false);
   return (
     <label className="block" htmlFor={inputId}>
       {label && <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>}
-      <input ref={ref} id={inputId}
-        className={clsx("focus-ring h-10 w-full rounded-lg border bg-input px-3 text-sm text-fg placeholder:text-dim transition-colors focus:border-line-2", error ? "border-danger-line" : "border-line", className)}
-        {...rest} />
+      <span className="relative block">
+        <input ref={ref} id={inputId} type={isPassword && show ? "text" : type}
+          className={clsx("focus-ring h-10 w-full rounded-lg border bg-input px-3 text-sm text-fg placeholder:text-dim transition-colors focus:border-line-2", isPassword && "pr-10", error ? "border-danger-line" : "border-line", className)}
+          {...rest} />
+        {isPassword && (
+          <button type="button" onClick={(e) => { e.preventDefault(); setShow((v) => !v); }}
+            className="focus-ring absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-lg text-muted hover:text-fg"
+            aria-label={show ? "Sembunyikan password" : "Tampilkan password"} aria-pressed={show} title={show ? "Sembunyikan password" : "Tampilkan password"}>
+            {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          </button>
+        )}
+      </span>
       {error && <span className="mt-1 block text-xs text-danger">{error}</span>}
     </label>
   );
