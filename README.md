@@ -99,7 +99,11 @@ Setelah update, jalankan ulang `npm run db:push` agar tabel baru `provider_rate_
 
 ## Anti-bot Cloudflare Turnstile
 
-Halaman **Login**, **Daftar**, **Login Admin**, dan **Lupa password** dilindungi Cloudflare Turnstile agar tidak bisa disalahgunakan bot (brute-force password, pendaftaran massal, spam e-mail reset).
+Setiap pengunjung harus lolos verifikasi Cloudflare Turnstile di halaman `/verify` **sebelum** bisa membuka landing page atau halaman lain. Setelah lolos, browser menerima cookie `agentai_human` (HttpOnly, ditandatangani HMAC dengan `AUTH_SECRET`, terikat ke User-Agent) yang berlaku 24 jam. Set `CLOUDFLARE_TURNSTILE_GATE=false` bila hanya ingin melindungi form.
+
+Selain itu, form **Login**, **Daftar**, **Login Admin**, dan **Lupa password** tetap memverifikasi Turnstile di server agar tidak bisa disalahgunakan bot yang langsung memanggil API (brute-force password, pendaftaran massal, spam e-mail reset).
+
+Catatan: gerbang juga menahan crawler mesin pencari (Google dsb.) — `robots.txt` dan `sitemap.xml` tetap terbuka.
 
 1. Buka Cloudflare dashboard → **Turnstile** → **Add widget**.
 2. Tambahkan domain `agent-ai-projek.vercel.app` (dan `localhost` untuk development), mode **Managed**.
