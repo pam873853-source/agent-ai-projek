@@ -97,6 +97,14 @@ Menu **Statistik Token** (`/usage`) menampilkan data asli secara real-time (Serv
 
 Setelah update, jalankan ulang `npm run db:push` agar tabel baru `provider_rate_limits` dibuat di Neon (aman dijalankan berulang).
 
+## Login & integrasi GitHub
+
+- **Masuk / Daftar dengan GitHub** di halaman `/login` dan `/register`. Akun dibuat otomatis (atau ditautkan ke akun dengan e-mail terverifikasi yang sama).
+- **Menu GitHub** di sidebar (`/github`): hubungkan/putuskan akun, lihat repositori, **Impor ke Projects** (repo diunduh sebagai ZIP dan diekstrak aman), dan **Push ke GitHub** (semua file proyek dikirim sebagai satu commit ke repo yang ada atau repo baru).
+- Token akses GitHub disimpan terenkripsi (AES-256-GCM, `ENCRYPTION_KEY`) di tabel `github_accounts`; tabel dibuat otomatis bila belum ada.
+
+Setup sekali: buat OAuth App di <https://github.com/settings/developers> dengan callback `APP_URL/api/auth/github/callback`, lalu isi `GITHUB_CLIENT_ID` dan `GITHUB_CLIENT_SECRET` di Vercel → Environment Variables dan redeploy.
+
 ## Mode Tampilan
 
 Tersedia tiga mode: **Sistem** (mengikuti pengaturan perangkat), **Gelap**, dan **Terang**. Pilih lewat tombol di navbar, topbar dashboard, halaman login, atau menu Settings → Tampilan. Pilihan disimpan di browser (localStorage, hanya preferensi tampilan) dan diterapkan sebelum halaman dirender sehingga tidak berkedip.

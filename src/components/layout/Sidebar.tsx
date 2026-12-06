@@ -18,6 +18,7 @@ export const NAV = [
   { href: "/files", label: "File Manager", icon: FolderTree },
   { href: "/history", label: "Task History", icon: History },
   { href: "/usage", label: "Statistik Token", icon: Gauge },
+  { href: "/github", label: "GitHub", icon: GithubIcon },
   { href: "/docs-app", label: "Documentation", icon: BookOpen },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
@@ -80,7 +81,7 @@ function SocialLinks() {
   const cls = "focus-ring flex h-9 items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-card/60 hover:text-fg";
   return (
     <div className="mt-auto space-y-0.5 border-t border-line pt-3">
-      <a href={SITE.github} target="_blank" rel="noopener noreferrer" className={cls}><GithubIcon className="size-4 shrink-0" />GitHub</a>
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer" className={cls}><GithubIcon className="size-4 shrink-0" />GitHub Developer</a>
       <a href={SITE.whatsappChannel} target="_blank" rel="noopener noreferrer" className={cls}><WhatsappIcon className="size-4 shrink-0" />Saluran WhatsApp</a>
     </div>
   );

@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button, Input } from "@/components/ui/primitives";
 import { api } from "@/lib/client";
+import { GithubLoginButton } from "@/components/auth/GithubLoginButton";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -40,6 +41,7 @@ export default function RegisterPage() {
         {error && <p role="alert" className="rounded-lg border border-danger-line bg-danger-bg px-3 py-2 text-xs text-danger">{error}</p>}
         <Button type="submit" className="w-full" loading={loading}>Daftar</Button>
       </form>
+      <Suspense><GithubLoginButton label="Daftar dengan GitHub" /></Suspense>
     </AuthShell>
   );
 }

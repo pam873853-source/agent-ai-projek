@@ -306,6 +306,24 @@ CREATE TABLE IF NOT EXISTS provider_rate_limits (
   captured_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- ---------------------------------------------------------------------
+-- 17. github_accounts — GitHub OAuth (login & koneksi repo). Token disimpan terenkripsi AES-256-GCM.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS github_accounts (
+  user_id       UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  github_id     BIGINT NOT NULL UNIQUE,
+  login         TEXT NOT NULL,
+  name          TEXT,
+  avatar_url    TEXT,
+  email         TEXT,
+  access_token  TEXT NOT NULL,
+  scope         TEXT NOT NULL DEFAULT '',
+  connected_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS github_repo TEXT;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS github_branch TEXT;
+
 -- =====================================================================
 -- SEED DATA (safe to re-run)
 -- =====================================================================
