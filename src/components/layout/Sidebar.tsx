@@ -1,5 +1,7 @@
 "use client";
 import { useConfirm } from "@/components/ui/confirm";
+import { UserAvatar } from "@/components/ui/avatar";
+import type { ShellUser } from "./AppShell";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -45,7 +47,7 @@ function NavList({ isAdmin, onNavigate }: { isAdmin: boolean; onNavigate?: () =>
   );
 }
 
-type SidebarUser = { name: string; username: string; role: string };
+type SidebarUser = ShellUser;
 
 /** Kartu profil + link Profil + tombol Logout di bagian bawah sidebar. */
 function ProfileCard({ user, onNavigate }: { user: SidebarUser; onNavigate?: () => void }) {
@@ -59,11 +61,10 @@ function ProfileCard({ user, onNavigate }: { user: SidebarUser; onNavigate?: () 
     // navigasi penuh + replace: cache halaman login dibuang, Back tidak kembali ke sesi lama
     window.location.replace(user.role === "ADMIN" && path.startsWith("/admin") ? "/admin/login" : "/login");
   };
-  const initials = (user.name || user.username).trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return (
     <div className="mt-3 rounded-xl border border-line bg-card p-2">
       <Link href="/settings" onClick={onNavigate} className="focus-ring flex items-center gap-3 rounded-lg p-1.5 hover:bg-card-2" title="Buka profil">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-bg font-mono text-xs font-semibold">{initials || <UserRound className="size-4" />}</span>
+        <UserAvatar src={user.avatarUrl} name={user.name} username={user.username} className="size-9 rounded-lg" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{user.name || user.username}</span>
           <span className="block truncate text-[11px] text-muted">@{user.username} · {user.role}</span>

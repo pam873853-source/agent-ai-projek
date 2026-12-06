@@ -5,7 +5,9 @@ import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { NoBackCache } from "@/components/auth/NoBackCache";
 
-export function AppShell({ user, children }: { user: { name: string; username: string; role: string }; children: React.ReactNode }) {
+export type ShellUser = { name: string; username: string; role: string; avatarUrl?: string | null };
+
+export function AppShell({ user, children }: { user: ShellUser; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const isAdmin = user.role === "ADMIN";
   return (

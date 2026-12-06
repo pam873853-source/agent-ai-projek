@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, LogOut, Menu, Plus, Search, Settings, ShieldCheck, User } from "lucide-react";
 import { useLive } from "@/hooks/use-live";
+import { UserAvatar } from "@/components/ui/avatar";
+import type { ShellUser } from "./AppShell";
 import { api, timeAgo } from "@/lib/client";
 
 function useClickOutside(ref: React.RefObject<HTMLElement | null>, cb: () => void) {
@@ -102,22 +104,25 @@ function Notifications() {
   );
 }
 
-function Profile({ user }: { user: { name: string; username: string; role: string } }) {
+function Profile({ user }: { user: ShellUser }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useClickOutside(ref, () => setOpen(false));
   const logout = async () => { await api("/api/auth/logout", { method: "POST", json: {} }).catch(() => {}); window.location.replace(user.role === "ADMIN" && location.pathname.startsWith("/admin") ? "/admin/login" : "/login"); };
   return (
     <div ref={ref} className="relative">
-      <button onClick={() => setOpen(!open)} className="focus-ring grid size-9 place-items-center rounded-lg border border-line bg-card font-mono text-xs font-semibold" aria-label="Profil">
-        {user.name.slice(0, 2).toUpperCase()}
+      <button onClick={() => setOpen(!open)} className="focus-ring rounded-lg" aria-label="Profil">
+        <UserAvatar src={user.avatarUrl} name={user.name} username={user.username} className="size-9 rounded-lg bg-card" />
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="absolute right-0 top-11 z-40 w-56 overflow-hidden rounded-xl border border-line bg-card p-1 shadow-2xl">
-            <div className="px-3 py-2">
-              <p className="truncate text-sm font-medium">{user.name}</p>
-              <p className="truncate text-xs text-muted">@{user.username} · {user.role}</p>
+            <div className="flex items-center gap-3 px-3 py-2">
+              <UserAvatar src={user.avatarUrl} name={user.name} username={user.username} className="size-10 rounded-full" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{user.name}</p>
+                <p className="truncate text-xs text-muted">@{user.username} · {user.role}</p>
+              </div>
             </div>
             <div className="my-1 h-px bg-line" />
             <div className="px-2 py-1.5"><p className="mb-1.5 px-1 text-[11px] text-dim">Tampilan</p><ThemeToggle withLabels className="w-full" /></div>
@@ -133,7 +138,7 @@ function Profile({ user }: { user: { name: string; username: string; role: strin
   );
 }
 
-export function Topbar({ user, onMenu }: { user: { name: string; username: string; role: string }; onMenu: () => void }) {
+export function Topbar({ user, onMenu }: { user: ShellUser; onMenu: () => void }) {
   const live = useLive();
   return (
     <header className="glass sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line px-4 sm:px-6">

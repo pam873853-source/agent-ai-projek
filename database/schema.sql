@@ -369,3 +369,14 @@ INSERT INTO system_settings (key, value) VALUES
 ('landing', '{"heroTitle":"Meet Your 6 AI Workers.","heroDescription":"Enam pekerja AI dengan kemampuan berbeda yang bekerja bersama untuk membangun, memperbaiki, mendesain, dan menguji proyek digital Anda.","showOffice":true}'),
 ('agent_settings', '{"autoMode":true,"maxFixCycles":1,"allowRegistration":true}')
 ON CONFLICT (key) DO NOTHING;
+
+-- ---------------------------------------------------------------------
+-- 18. Foto profil pengguna (disimpan di DB agar permanen di Vercel)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS user_avatars (
+  user_id     UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  mime_type   TEXT NOT NULL,
+  size        INTEGER NOT NULL,
+  data        BYTEA NOT NULL,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);

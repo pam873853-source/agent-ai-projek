@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Monitor, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/AppShell";
@@ -8,11 +9,13 @@ import { ChangePasswordForm } from "@/components/auth/ChangePasswordForm";
 import { useToast } from "@/components/ui/toast";
 import { api, timeAgo } from "@/lib/client";
 import { PROVIDER_META } from "@/config/providers";
+import { AvatarEditor } from "@/components/settings/AvatarEditor";
 
-interface Me { id: string; email: string | null; username: string; name: string; role: string; createdAt: string }
+interface Me { id: string; email: string | null; username: string; name: string; role: string; createdAt: string; avatarUrl: string | null }
 interface S { id: string; ip: string | null; user_agent: string | null; created_at: string; last_seen_at: string; current: boolean }
 
 export default function SettingsPage() {
+  const router = useRouter();
   const toast = useToast();
   const [me, setMe] = useState<Me | null>(null);
   const [f, setF] = useState({ name: "", email: "" });
@@ -27,7 +30,7 @@ export default function SettingsPage() {
   }, []);
   const save = async (e: React.FormEvent) => {
     e.preventDefault(); setSaving(true);
-    try { await api("/api/auth/profile", { method: "PATCH", json: f }); toast("success", "Profil disimpan"); } catch (err: any) { toast("error", "Gagal menyimpan", err.message); } finally { setSaving(false); }
+    try { await api("/api/auth/profile", { method: "PATCH", json: f }); toast("success", "Profil disimpan"); router.refresh(); } catch (err: any) { toast("error", "Gagal menyimpan", err.message); } finally { setSaving(false); }
   };
   const revoke = async (id?: string) => {
     try { await api(`/api/auth/sessions${id ? `?id=${id}` : ""}`, { method: "DELETE" }); toast("success", "Session dicabut"); loadSessions(); } catch (err: any) { toast("error", "Gagal", err.message); }
@@ -40,6 +43,7 @@ export default function SettingsPage() {
           <h2 className="font-semibold">Profil</h2>
           {!me ? <Skeleton className="mt-4 h-40" /> : (
             <form onSubmit={save} className="mt-4 space-y-4">
+              <AvatarEditor name={f.name || me.name} username={me.username} initialUrl={me.avatarUrl} />
               <Input label="Username" value={me.username} disabled />
               <Input label="Nama" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
               <Input label="Email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
