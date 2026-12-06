@@ -50,7 +50,7 @@ export async function generateOpenAICompatible(p: GenerateParams, signal: AbortS
     throw new ProviderError(p.provider, `${p.provider} ${res.status}: ${msg}`, res.status, res.status === 429 || res.status >= 500);
   }
   await p.onResponse?.(res.headers, res.status);
-  let text = "", inputTokens = 0, outputTokens = 0;
+  let text = "", inputTokens = 0, outputTokens = 0, truncated = false;
   for await (const data of readSse(res.body)) {
     if (data === "[DONE]") break;
     let ev: any;
@@ -58,8 +58,9 @@ export async function generateOpenAICompatible(p: GenerateParams, signal: AbortS
     if (ev.error) throw new ProviderError(p.provider, ev.error.message ?? "stream error", undefined, true);
     const delta = ev.choices?.[0]?.delta?.content;
     if (delta) { text += delta; p.onToken?.(delta); }
+    if (ev.choices?.[0]?.finish_reason === "length") truncated = true;
     const usage = ev.usage ?? ev.x_groq?.usage;
     if (usage) { inputTokens = usage.prompt_tokens ?? inputTokens; outputTokens = usage.completion_tokens ?? outputTokens; }
   }
-  return { text, inputTokens, outputTokens };
+  return { text, inputTokens, outputTokens, truncated };
 }

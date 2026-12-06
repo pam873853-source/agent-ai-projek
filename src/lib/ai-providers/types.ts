@@ -18,7 +18,11 @@ export interface GenerateParams {
   onResponse?: (headers: Headers, status: number, errorMessage?: string) => Promise<void>;
 }
 
-export interface GenerateResult { text: string; inputTokens: number; outputTokens: number }
+export interface GenerateResult {
+  text: string; inputTokens: number; outputTokens: number;
+  /** true when the provider stopped because the output-token limit was reached (answer is cut off) */
+  truncated?: boolean;
+}
 
 export class ProviderError extends Error {
   constructor(public provider: ProviderId, message: string, public status?: number, public retryable = false) {

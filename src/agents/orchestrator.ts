@@ -2,7 +2,7 @@ import "server-only";
 import { AGENT_MAP, type AgentId } from "@/config/agents";
 import type { ChatMessage, ImagePart } from "@/lib/ai-providers";
 import { one, query } from "@/lib/db";
-import { listProjectFiles, parseFileBlocks, readProjectFiles, treeString, upsertProjectFiles } from "@/lib/files";
+import { listProjectFiles, parseFileBlocks, readProjectFiles, safeRelativePath, treeString, upsertProjectFiles, type ParsedFile } from "@/lib/files";
 import { loadUpload } from "@/lib/storage";
 import { notify } from "@/lib/notifications";
 import { getSetting } from "@/lib/system";
@@ -53,9 +53,9 @@ async function ensureProject(ctx: RunContext, name: string, description: string)
   return ctx.projectId;
 }
 
-async function saveFilesFrom(ctx: RunContext, res: RunAgentResult, agentId: AgentId, fallbackName: string, request: string) {
+async function saveFilesFrom(ctx: RunContext, res: RunAgentResult, agentId: AgentId, fallbackName: string, request: string, parsed?: ParsedFile[]) {
   if (!res.ok) return [];
-  const files = parseFileBlocks(res.text);
+  const files = parsed ?? parseFileBlocks(res.text);
   if (!files.length) return [];
   const projectId = await ensureProject(ctx, fallbackName, request);
   await upsertProjectFiles(projectId, files, agentId);
@@ -66,9 +66,27 @@ async function saveFilesFrom(ctx: RunContext, res: RunAgentResult, agentId: Agen
   return files;
 }
 
+/** Attached code shown inline to non-Liana agents (Liana reads attached code in full through the project). */
+const ATTACHMENT_CHARS = 60_000;
+/** Tail of a log file (the newest lines are the most useful). */
+const LOG_CHARS = 60_000;
+
+/** Liana: copies uploaded code files (complete, not truncated) into the conversation's project so she can read & patch them. */
+async function importCodeForLiana(ctx: RunContext, att: Awaited<ReturnType<typeof prepareAttachments>>, request: string) {
+  if (!att.codeFiles.length) return [] as string[];
+  const name = `bugfix-${att.codeFiles[0].path.replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "-").slice(0, 40) || "project"}`;
+  const projectId = await ensureProject(ctx, name, request);
+  await upsertProjectFiles(projectId, att.codeFiles, null);
+  const kb = (n: number) => `${(n / 1024).toFixed(1)} KB`;
+  await emitEvent(ctx, `File diterima utuh: ${att.codeFiles.map((f) => `${f.path} (${kb(Buffer.byteLength(f.content))})`).join(", ")}.`, "INFO", "liana");
+  return att.codeFiles.map((f) => f.path);
+}
+
 async function prepareAttachments(userId: string, ids: string[]) {
   const images: ImagePart[] = [];
   const texts: string[] = [];
+  const logs: string[] = [];
+  const codeFiles: { path: string; content: string }[] = [];
   let zipProjectId: string | null = null;
   let hasCode = false;
   for (const id of ids) {
@@ -78,10 +96,13 @@ async function prepareAttachments(userId: string, ids: string[]) {
     else if (f.kind === "ZIP" && f.project_id) zipProjectId = f.project_id;
     else if (f.kind === "CODE" || f.kind === "LOG") {
       hasCode = true;
-      texts.push(`\`\`\`${f.filename.split(".").pop()} file=${f.filename}\n${Buffer.from(f.data).toString("utf8").slice(0, 30000)}\n\`\`\``);
+      const content = Buffer.from(f.data).toString("utf8");
+      texts.push(`\`\`\`\`${f.filename.split(".").pop()} file=${f.filename}\n${content.slice(0, ATTACHMENT_CHARS)}\n\`\`\`\``);
+      if (f.kind === "LOG") logs.push(`\`\`\`\`log file=${f.filename}\n${content.slice(-LOG_CHARS)}\n\`\`\`\``);
+      else codeFiles.push({ path: safeRelativePath(f.filename) ?? "upload.txt", content });
     }
   }
-  return { images, attachmentsText: texts.join("\n\n"), zipProjectId, hasCode };
+  return { images, attachmentsText: texts.join("\n\n"), logsText: logs.join("\n\n"), codeFiles, zipProjectId, hasCode };
 }
 
 /** Entry point: routes the message, runs the agents and streams real progress events. */
@@ -117,12 +138,10 @@ export async function orchestrate(input: OrchestrateInput, emit: RunContext["emi
         if (input.agent === "auto") return await teamBuild(ctx, input.message, history, att.images, settings.maxFixCycles ?? 1);
         break;
       case "fix": {
-        if (ctx.projectId) {
-          await emitEvent(ctx, `Liana sedang membaca file proyek…`, "INFO", "liana");
-        }
-        const { result, readCount } = await lianaFix(ctx, { request: input.message, projectId: ctx.projectId, images: att.images, attachmentsText: att.attachmentsText, history });
-        if (readCount) await emitEvent(ctx, `Liana membaca ${readCount} file relevan.`, "INFO", "liana", result.taskId);
-        const fixed = await saveFilesFrom(ctx, result, "liana", "bugfix-project", input.message);
+        const focusPaths = await importCodeForLiana(ctx, att, input.message);
+        if (ctx.projectId) await emitEvent(ctx, `Liana sedang membaca file proyek…`, "INFO", "liana");
+        const { result, files } = await lianaFix(ctx, { request: input.message, projectId: ctx.projectId, images: att.images, attachmentsText: att.logsText, history, focusPaths });
+        const fixed = await saveFilesFrom(ctx, result, "liana", "bugfix-project", input.message, files);
         if (ctx.projectId && fixed.length && decision.agents.includes("dimas")) {
           await emitEvent(ctx, "Liana menyerahkan hasil perbaikan ke Dimas untuk pemeriksaan ulang.", "HANDOFF", "liana");
           await dimasTestProject(ctx, { projectId: ctx.projectId, request: input.message, retest: true, assignedBy: "liana", parentTaskId: result.taskId });
@@ -143,7 +162,13 @@ export async function orchestrate(input: OrchestrateInput, emit: RunContext["emi
     if (agentId === "misel") { await miselDesign(ctx, { request: userPrompt, images: att.images, history }); return; }
     if (agentId === "raka") { const r = await rakaBuild(ctx, { request: userPrompt, tree: await tree(), history, images: att.images }); await saveFilesFrom(ctx, r, "raka", "frontend-project", input.message); return; }
     if (agentId === "bima") { const r = await bimaBuild(ctx, { request: userPrompt, tree: await tree(), history }); await saveFilesFrom(ctx, r, "bima", "backend-project", input.message); return; }
-    if (agentId === "liana") { const { result } = await lianaFix(ctx, { request: input.message, projectId: ctx.projectId, images: att.images, attachmentsText: att.attachmentsText, history }); await saveFilesFrom(ctx, result, "liana", "bugfix-project", input.message); return; }
+    if (agentId === "liana") {
+      const focusPaths = await importCodeForLiana(ctx, att, input.message);
+      const { result, files } = await lianaFix(ctx, { request: input.message, projectId: ctx.projectId, images: att.images, attachmentsText: att.logsText, history, focusPaths });
+      const fixed = await saveFilesFrom(ctx, result, "liana", "bugfix-project", input.message, files);
+      if (ctx.projectId && fixed.length) await emitEvent(ctx, `Hasil perbaikan siap diunduh: /api/projects/${ctx.projectId}/download`, "SUCCESS");
+      return;
+    }
     if (agentId === "dimas") { if (ctx.projectId) await dimasTestProject(ctx, { projectId: ctx.projectId, request: input.message }); else await runAgent(ctx, { agentId: "dimas", title: "Konsultasi QA", prompt: userPrompt, history, workingPhase: "TESTING" }); return; }
     await kellyChat(ctx, userPrompt, history, att.images);
   } finally {
@@ -188,11 +213,11 @@ async function teamBuild(ctx: RunContext, request: string, history: ChatMessage[
     results.push(`DIMAS (QA): ${qa.passed ? "LULUS" : "menemukan masalah"} — ${qa.report?.summary}`);
     for (let cycle = 0; !qa.passed && cycle < maxFixCycles; cycle++) {
       await emitEvent(ctx, "Dimas mengirim laporan bug kepada Liana.", "HANDOFF", "dimas", qa.taskId);
-      const { result: fix } = await lianaFix(ctx, { request, projectId: ctx.projectId, qa: qa.report, qaText: qa.text, parentTaskId: parent, assignedBy: "dimas" });
-      const fixed = await saveFilesFrom(ctx, fix, "liana", p.projectName, request);
-      results.push(`LIANA (perbaikan): ${fix.ok ? `${fixed.length} file diperbaiki` : `gagal — ${fix.error}`}`);
-      if (!fix.ok || !fixed.length) break;
-      await emitEvent(ctx, "Liana selesai memperbaiki. Dimas melakukan pengujian ulang.", "HANDOFF", "liana", fix.taskId);
+      const fix = await lianaFix(ctx, { request, projectId: ctx.projectId, qa: qa.report, qaText: qa.text, parentTaskId: parent, assignedBy: "dimas" });
+      const fixed = await saveFilesFrom(ctx, fix.result, "liana", p.projectName, request, fix.files);
+      results.push(`LIANA (perbaikan): ${fix.result.ok ? `${fixed.length} file diperbaiki` : `gagal — ${fix.result.error}`}`);
+      if (!fix.result.ok || !fixed.length) break;
+      await emitEvent(ctx, "Liana selesai memperbaiki. Dimas melakukan pengujian ulang.", "HANDOFF", "liana", fix.result.taskId);
       qa = await dimasTestProject(ctx, { projectId: ctx.projectId, request, parentTaskId: parent, assignedBy: "liana", retest: true });
       results.push(`DIMAS (uji ulang): ${qa.passed ? "LULUS" : "masih ada masalah"} — ${qa.report?.summary}`);
     }

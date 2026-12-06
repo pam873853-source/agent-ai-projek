@@ -22,11 +22,12 @@ export async function generateGemini(p: GenerateParams, signal: AbortSignal): Pr
     throw new ProviderError("gemini", `Gemini ${res.status}: ${msg}`, res.status, res.status === 429 || res.status >= 500);
   }
   await p.onResponse?.(res.headers, res.status);
-  let text = "", inputTokens = 0, outputTokens = 0;
+  let text = "", inputTokens = 0, outputTokens = 0, truncated = false;
   for await (const data of readSse(res.body)) {
     let ev: any;
     try { ev = JSON.parse(data); } catch { continue; }
     if (ev.error) throw new ProviderError("gemini", ev.error.message ?? "stream error", undefined, true);
+    if (ev.candidates?.[0]?.finishReason === "MAX_TOKENS") truncated = true;
     const parts = ev.candidates?.[0]?.content?.parts ?? [];
     for (const part of parts) {
       if (part.text && !part.thought) { text += part.text; p.onToken?.(part.text); }
@@ -36,5 +37,5 @@ export async function generateGemini(p: GenerateParams, signal: AbortSignal): Pr
       outputTokens = ev.usageMetadata.candidatesTokenCount ?? outputTokens;
     }
   }
-  return { text, inputTokens, outputTokens };
+  return { text, inputTokens, outputTokens, truncated };
 }

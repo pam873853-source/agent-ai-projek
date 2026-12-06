@@ -338,7 +338,7 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO agent_configs (agent_id, provider, model, temperature, max_tokens, fallback_provider, fallback_model) VALUES
 ('raka',  'anthropic',  'claude-sonnet-4-5',               0.30, 8192, 'openrouter', 'anthropic/claude-sonnet-4.5'),
-('liana', 'openai',     'gpt-4.1',                         0.20, 8192, 'openrouter', 'openai/gpt-4.1'),
+('liana', 'openai',     'gpt-4.1',                         0.20, 16384, 'openrouter', 'openai/gpt-4.1'),
 ('misel', 'gemini',     'gemini-2.5-flash',                0.70, 6144, 'openrouter', 'google/gemini-2.5-flash'),
 ('bima',  'anthropic',  'claude-sonnet-4-5',               0.30, 8192, 'openrouter', 'anthropic/claude-sonnet-4.5'),
 ('kelly', 'openrouter', 'openai/gpt-4.1-mini',             0.60, 2048, 'gemini',     'gemini-2.5-flash'),

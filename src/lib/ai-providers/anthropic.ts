@@ -27,7 +27,7 @@ export async function generateAnthropic(p: GenerateParams, signal: AbortSignal):
     throw new ProviderError("anthropic", `Anthropic ${res.status}: ${msg}`, res.status, res.status === 429 || res.status >= 500);
   }
   await p.onResponse?.(res.headers, res.status);
-  let text = "", inputTokens = 0, outputTokens = 0;
+  let text = "", inputTokens = 0, outputTokens = 0, truncated = false;
   for await (const data of readSse(res.body)) {
     let ev: any;
     try { ev = JSON.parse(data); } catch { continue; }
@@ -35,8 +35,11 @@ export async function generateAnthropic(p: GenerateParams, signal: AbortSignal):
     else if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") {
       text += ev.delta.text;
       p.onToken?.(ev.delta.text);
-    } else if (ev.type === "message_delta") outputTokens = ev.usage?.output_tokens ?? outputTokens;
+    } else if (ev.type === "message_delta") {
+      outputTokens = ev.usage?.output_tokens ?? outputTokens;
+      if (ev.delta?.stop_reason === "max_tokens") truncated = true;
+    }
     else if (ev.type === "error") throw new ProviderError("anthropic", ev.error?.message ?? "Anthropic stream error", undefined, true);
   }
-  return { text, inputTokens, outputTokens };
+  return { text, inputTokens, outputTokens, truncated };
 }

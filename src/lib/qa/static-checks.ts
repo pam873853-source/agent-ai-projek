@@ -70,6 +70,44 @@ export function runStaticChecks(files: { path: string; content: string; is_binar
           const close = (c.match(new RegExp(`</${tag}>`, "gi")) ?? []).length;
           if (open !== close) issues.push({ file: f.path, severity: "error", rule: "html-structure", message: `Jumlah <${tag}> (${open}) tidak sama dengan </${tag}> (${close})` });
         }
+        const lineAt = (idx: number) => c.slice(0, idx).split("\n").length;
+        // inline <script> → real JavaScript syntax check (line numbers mapped back to the HTML file)
+        for (const m of c.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+          const attrs = m[1], code = m[2];
+          if (/\bsrc\s*=/i.test(attrs) || !code.trim()) continue;
+          const type = /\btype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs)?.[1]?.toLowerCase();
+          if (type && !/^(module|text\/javascript|application\/javascript|text\/babel)$/.test(type)) continue;
+          const startLine = lineAt(m.index! + m[0].indexOf(">") + 1);
+          const sf = ts.createSourceFile("inline.js", code, ts.ScriptTarget.Latest, true, type === "text/babel" ? ts.ScriptKind.JSX : ts.ScriptKind.JS);
+          const diags = (sf as unknown as { parseDiagnostics: ts.Diagnostic[] }).parseDiagnostics ?? [];
+          for (const d of diags.slice(0, 10)) {
+            const line = d.start != null ? startLine + sf.getLineAndCharacterOfPosition(d.start).line : startLine;
+            issues.push({ file: f.path, line, severity: "error", rule: "js-syntax", message: `<script> inline: ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}` });
+          }
+        }
+        // inline <style> → brace balance
+        for (const m of c.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+          const css = m[1].replace(/\/\*[\s\S]*?\*\//g, "");
+          const o = (css.match(/\{/g) ?? []).length, cl = (css.match(/\}/g) ?? []).length;
+          if (o !== cl) issues.push({ file: f.path, line: lineAt(m.index!), severity: "error", rule: "css-syntax", message: `<style> inline: kurung kurawal tidak seimbang ({=${o}, }=${cl})` });
+        }
+        // duplicate id="" attributes break getElementById / label for= / anchors
+        const ids = new Map<string, number>();
+        for (const m of c.matchAll(/\sid\s*=\s*["']([^"'{}$]+)["']/gi)) {
+          if (ids.has(m[1])) issues.push({ file: f.path, line: lineAt(m.index!), severity: "error", rule: "duplicate-id", message: `id="${m[1]}" dipakai lebih dari sekali (pertama di baris ${ids.get(m[1])})` });
+          else ids.set(m[1], lineAt(m.index!));
+        }
+        // getElementById / querySelector('#x') to ids that don't exist in the page
+        const allScripts = [...c.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join("\n");
+        const dynamicIds = /\.id\s*=|setAttribute\(\s*["']id["']|innerHTML|insertAdjacentHTML|createElement/.test(allScripts);
+        if (!dynamicIds) {
+          const missing = new Set<string>();
+          for (const m of allScripts.matchAll(/getElementById\(\s*["']([\w-]+)["']\s*\)|querySelector(?:All)?\(\s*["']#([\w-]+)["']\s*\)/g)) {
+            const id = m[1] ?? m[2];
+            if (!ids.has(id)) missing.add(id);
+          }
+          for (const id of [...missing].slice(0, 20)) issues.push({ file: f.path, severity: "warning", rule: "missing-id", message: `Script mencari elemen #${id} tetapi tidak ada elemen dengan id="${id}"` });
+        }
         const imgs = c.match(/<img\b[^>]*>/gi) ?? [];
         const noAlt = imgs.filter((i) => !/\balt=/i.test(i)).length;
         if (noAlt) issues.push({ file: f.path, severity: "warning", rule: "a11y", message: `${noAlt} <img> tanpa atribut alt` });

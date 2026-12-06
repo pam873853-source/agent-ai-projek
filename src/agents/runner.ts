@@ -23,9 +23,13 @@ export interface RunAgentOptions {
   saveMessage?: boolean;
   workingPhase?: AgentStatus;
   existingTaskId?: string;
+  /** how many times to automatically ask the model to continue when its answer hits the output-token limit (default 2) */
+  maxContinuations?: number;
 }
 
-export interface RunAgentResult { ok: boolean; text: string; taskId: string; provider?: string; model?: string; error?: string; messageId?: string }
+export interface RunAgentResult { ok: boolean; text: string; taskId: string; provider?: string; model?: string; error?: string; messageId?: string; truncated?: boolean }
+
+const CONTINUE_PROMPT = "Jawabanmu terpotong karena batas panjang output. Lanjutkan TEPAT dari karakter terakhir yang kamu tulis — jangan mengulang, jangan memberi pengantar, jangan menutup code block yang sedang terbuka kecuali memang sudah selesai.";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -111,8 +115,8 @@ export async function runAgent(ctx: RunContext, o: RunAgentOptions): Promise<Run
       let first = true, chars = 0, lastProgress = Date.now();
       let streamed = "";
       try {
-        const res = await generate({
-          provider: c.provider, model: c.model, apiKey: c.key, system, messages, temperature: cfg.temperature,
+        const call = (msgs: ChatMessage[]) => generate({
+          provider: c.provider, model: c.model, apiKey: c.key, system, messages: msgs, temperature: cfg.temperature,
           maxTokens: cfg.maxTokens, timeoutMs: cfg.timeoutMs, signal: ctx.signal,
           onToken: (t) => {
             streamed += t;
@@ -131,8 +135,18 @@ export async function runAgent(ctx: RunContext, o: RunAgentOptions): Promise<Run
             }
           },
         });
-        await recordUsage({ userId: ctx.userId, agentId: o.agentId, taskId: task.id, provider: c.provider, model: c.model, inputTokens: res.inputTokens, outputTokens: res.outputTokens, latencyMs: Date.now() - started, success: true });
-        const text = res.text.trim();
+        let res = await call(messages);
+        let full = res.text, inputTokens = res.inputTokens, outputTokens = res.outputTokens;
+        // answer cut off by the output-token limit → ask the model to continue where it stopped
+        for (let n = 1; res.truncated && n <= (o.maxContinuations ?? 2); n++) {
+          if (ctx.signal?.aborted) break;
+          ctx.emit({ type: "event", agentId: o.agentId, text: `${meta.name}: jawaban mencapai batas output, melanjutkan (bagian ${n + 1})…`, level: "INFO" });
+          res = await call([...messages, { role: "assistant", content: full }, { role: "user", content: CONTINUE_PROMPT }]);
+          full += res.text; inputTokens += res.inputTokens; outputTokens += res.outputTokens;
+        }
+        const truncated = !!res.truncated;
+        await recordUsage({ userId: ctx.userId, agentId: o.agentId, taskId: task.id, provider: c.provider, model: c.model, inputTokens, outputTokens, latencyMs: Date.now() - started, success: true });
+        const text = full.trim();
         if (!text) throw new ProviderError(c.provider, "Provider mengembalikan respons kosong", undefined, true);
         await query(`UPDATE agent_configs SET connection_status='CONNECTED', last_error=NULL WHERE agent_id=$1`, [o.agentId]);
         await completeTask(task.id, o.agentId, text, { provider: c.provider, model: c.model });
@@ -143,7 +157,7 @@ export async function runAgent(ctx: RunContext, o: RunAgentOptions): Promise<Run
           messageId = await saveMessage(ctx.conversationId, { role: "assistant", agentId: o.agentId, taskId: task.id, content: text });
           ctx.emit({ type: "message", id: messageId, agentId: o.agentId, taskId: task.id, content: text, status: "COMPLETED" });
         }
-        return { ok: true, text, taskId: task.id, provider: c.provider, model: c.model, messageId };
+        return { ok: true, text, taskId: task.id, provider: c.provider, model: c.model, messageId, truncated };
       } catch (e) {
         const err = e instanceof ProviderError ? e : new ProviderError(c.provider, (e as Error).message, undefined, false);
         errors.push(`${c.provider}/${c.model}: ${err.message}`);
