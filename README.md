@@ -97,6 +97,16 @@ Menu **Statistik Token** (`/usage`) menampilkan data asli secara real-time (Serv
 
 Setelah update, jalankan ulang `npm run db:push` agar tabel baru `provider_rate_limits` dibuat di Neon (aman dijalankan berulang).
 
+## Anti-bot Cloudflare Turnstile
+
+Halaman **Login**, **Daftar**, **Login Admin**, dan **Lupa password** dilindungi Cloudflare Turnstile agar tidak bisa disalahgunakan bot (brute-force password, pendaftaran massal, spam e-mail reset).
+
+1. Buka Cloudflare dashboard → **Turnstile** → **Add widget**.
+2. Tambahkan domain `agent-ai-projek.vercel.app` (dan `localhost` untuk development), mode **Managed**.
+3. Salin **Site Key** → `CLOUDFLARE_TURNSTILE_SITE_KEY`, **Secret Key** → `CLOUDFLARE_TURNSTILE_SECRET_KEY` di Vercel → Environment Variables, lalu redeploy.
+
+Token diverifikasi di server (`/siteverify`) untuk setiap permintaan. Bila salah satu kunci kosong, verifikasi otomatis nonaktif.
+
 ## Login & integrasi GitHub
 
 - **Masuk / Daftar dengan GitHub** di halaman `/login` dan `/register`. Akun dibuat otomatis (atau ditautkan ke akun dengan e-mail terverifikasi yang sama).

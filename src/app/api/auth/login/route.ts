@@ -3,6 +3,7 @@ import { clientInfo, createSession, ensureBootstrapAdmin, verifyPassword } from 
 import { one } from "@/lib/db";
 import { HttpError } from "@/lib/errors";
 import { rateLimit } from "@/lib/security/rate-limit";
+import { verifyTurnstile } from "@/lib/security/turnstile";
 import { getSystemStatus } from "@/lib/system";
 import { loginSchema } from "@/lib/validation/schemas";
 
@@ -11,8 +12,10 @@ const DUMMY = "$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHRzb21lc2FsdA$3d2kQ8oVfGQ
 
 export const POST = publicRoute(async (req) => {
   const { ip } = await clientInfo();
-  const data = loginSchema.parse(await readJson(req));
+  const body = await readJson(req);
+  const data = loginSchema.parse(body);
   await rateLimit(`login:ip:${ip}`, 20, 900);
+  await verifyTurnstile(body?.turnstileToken, ip, "login");
   await rateLimit(`login:id:${data.identifier.toLowerCase()}`, 8, 900);
   await ensureBootstrapAdmin(data.identifier);
   const user = await one<{ id: string; password_hash: string; role: string; status: string; must_change_password: boolean }>(

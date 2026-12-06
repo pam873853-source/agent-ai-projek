@@ -2,6 +2,7 @@ import { publicRoute, json, readJson } from "@/lib/api";
 import { clientInfo } from "@/lib/auth";
 import { one, query } from "@/lib/db";
 import { rateLimit } from "@/lib/security/rate-limit";
+import { verifyTurnstile } from "@/lib/security/turnstile";
 import { randomToken, sha256 } from "@/lib/security/crypto";
 import { forgotSchema } from "@/lib/validation/schemas";
 
@@ -22,7 +23,9 @@ async function sendResetEmail(to: string, link: string) {
 export const POST = publicRoute(async (req) => {
   const { ip } = await clientInfo();
   await rateLimit(`forgot:${ip}`, 5, 3600);
-  const { email } = forgotSchema.parse(await readJson(req));
+  const body = await readJson(req);
+  const { email } = forgotSchema.parse(body);
+  await verifyTurnstile(body?.turnstileToken, ip, "forgot");
   const user = await one<{ id: string; email: string }>(`SELECT id, email FROM users WHERE lower(email) = lower($1) AND status = 'ACTIVE'`, [email]);
   if (user) {
     const token = randomToken(32);
