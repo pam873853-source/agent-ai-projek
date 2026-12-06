@@ -73,12 +73,12 @@ function Notifications() {
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-            className="absolute right-0 top-11 z-40 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-line bg-card shadow-2xl">
+            className="fixed inset-x-3 top-[4.5rem] z-40 overflow-hidden rounded-xl border border-line bg-card shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-96">
             <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
               <p className="text-sm font-medium">Notifikasi</p>
-              <button onClick={readAll} className="text-xs text-muted hover:text-fg">Tandai semua dibaca</button>
+              <button onClick={readAll} className="shrink-0 text-xs text-muted hover:text-fg">Tandai semua dibaca</button>
             </div>
-            <div className="max-h-96 overflow-y-auto">
+            <div className="max-h-[min(24rem,calc(100dvh-9rem))] overflow-y-auto overscroll-contain">
               {items === null ? <div className="space-y-2 p-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-10" />)}</div>
                 : items.length === 0 ? <p className="p-4 text-center text-xs text-muted">Belum ada notifikasi.</p>
                 : items.map((n) => (
@@ -86,7 +86,7 @@ function Notifications() {
                     className="block border-b border-line/60 px-3 py-2.5 last:border-0 hover:bg-card-2">
                     <div className="flex items-start gap-2">
                       {!n.read_at && <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-fg" />}
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate text-sm">{n.title}</p>
                         {n.body && <p className="line-clamp-2 text-xs text-muted">{n.body}</p>}
                         <p className="mt-0.5 font-mono text-[10px] text-dim">{timeAgo(n.created_at)}</p>
