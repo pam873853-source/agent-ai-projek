@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronRight, Download, File as FileIcon, FilePlus, Folder, Pencil, Save, Trash2, X, Eye } from "lucide-react";
@@ -54,6 +55,7 @@ export function FileManager() {
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
+  const confirm = useConfirm();
   const [projects, setProjects] = useState<{ id: string; name: string }[] | null>(null);
   const pid = params.get("project");
   const [files, setFiles] = useState<PF[] | null>(null);
@@ -90,7 +92,7 @@ export function FileManager() {
     catch (e: any) { toast("error", "Gagal menyimpan", e.message); } finally { setSaving(false); }
   };
   const remove = async (path: string) => {
-    if (!confirm(`Hapus ${path}?`)) return;
+    if (!(await confirm({ title: "Hapus file ini?", description: <>File <code className="rounded bg-input px-1 py-0.5 font-mono text-xs text-fg">{path}</code> akan dihapus permanen dari proyek.</>, confirmLabel: "Hapus file", tone: "danger", icon: "trash" }))) return;
     try { await api(`/api/projects/${pid}/files?path=${encodeURIComponent(path)}`, { method: "DELETE" }); toast("success", "File dihapus"); setSel(null); setContent(null); loadFiles(); }
     catch (e: any) { toast("error", "Gagal menghapus", e.message); }
   };

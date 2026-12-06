@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
+import { ConfirmProvider } from "@/components/ui/confirm";
 import { ZoomLock } from "@/components/ui/ZoomLock";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { themeInitScript } from "@/components/theme/script";
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh bg-bg text-fg">
         <ZoomLock />
         <ThemeProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider><ConfirmProvider>{children}</ConfirmProvider></ToastProvider>
         </ThemeProvider>
       </body>
     </html>

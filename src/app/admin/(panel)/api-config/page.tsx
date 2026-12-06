@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm";
 import { useEffect, useState } from "react";
 import { ExternalLink, KeyRound, Trash2 } from "lucide-react";
 import { Badge, Button, Card, Input, Skeleton } from "@/components/ui/primitives";
@@ -9,6 +10,7 @@ interface P { provider: string; label: string; envKey: string; docs: string; con
 
 function ProviderRow({ p, onChange }: { p: P; onChange: () => void }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
   const save = async (value: string | null) => {
@@ -26,7 +28,7 @@ function ProviderRow({ p, onChange }: { p: P; onChange: () => void }) {
       <form onSubmit={(e) => { e.preventDefault(); if (key.trim()) save(key.trim()); }} className="mt-4 flex flex-col gap-2 sm:flex-row">
         <div className="flex-1"><Input type="password" autoComplete="off" placeholder={p.configured ? "Masukkan key baru untuk mengganti" : "Tempel API key"} value={key} onChange={(e) => setKey(e.target.value)} aria-label={`API key ${p.label}`} /></div>
         <Button type="submit" loading={busy} disabled={key.trim().length < 10}>Simpan key</Button>
-        {p.source === "database" && <Button type="button" variant="danger" onClick={() => confirm(`Hapus key ${p.label} dari database?`) && save(null)}><Trash2 className="size-4" /></Button>}
+        {p.source === "database" && <Button type="button" variant="danger" onClick={async () => (await confirm({ title: `Hapus API key ${p.label}?`, description: "Key akan dihapus dari database. Bila ada nilai di environment variable, nilai itu yang dipakai.", confirmLabel: "Hapus key", tone: "danger", icon: "trash" })) && save(null)}><Trash2 className="size-4" /></Button>}
       </form>
     </Card>
   );

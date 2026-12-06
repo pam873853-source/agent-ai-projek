@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Power, Wrench } from "lucide-react";
@@ -10,6 +11,7 @@ import { api } from "@/lib/client";
 /** Tombol satu klik untuk menyalakan / mematikan mode maintenance. */
 export function MaintenanceToggle({ onChange }: { onChange?: () => void }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const load = () => api<{ status: string }>("/api/admin/system").then((d) => setStatus(d.status)).catch(() => {});
@@ -18,12 +20,15 @@ export function MaintenanceToggle({ onChange }: { onChange?: () => void }) {
   const on = status === "MAINTENANCE";
   const toggle = async () => {
     const next = on ? "ONLINE" : "MAINTENANCE";
-    if (!confirm(on ? "Matikan maintenance dan buka kembali sistem untuk semua pengguna?" : "Aktifkan maintenance? Pengguna akan diarahkan ke halaman maintenance.")) return;
+    const ok = await confirm(on
+      ? { title: "Matikan mode maintenance?", description: "Sistem dibuka kembali dan semua pengguna bisa memakai aplikasi lagi.", confirmLabel: "Matikan maintenance", icon: "power" }
+      : { title: "Aktifkan mode maintenance?", description: "Semua pengguna akan diarahkan ke halaman maintenance. Admin tetap bisa masuk dan mengelola sistem.", confirmLabel: "Aktifkan maintenance", tone: "warn", icon: "maintenance" });
+    if (!ok) return;
     setBusy(true);
     try {
       await api("/api/admin/system", { method: "PATCH", json: { status: next } });
       setStatus(next);
-      toast("success", next === "MAINTENANCE" ? "Maintenance diaktifkan" : "Sistem kembali online");
+      toast(next === "MAINTENANCE" ? "warning" : "success", next === "MAINTENANCE" ? "Mode maintenance aktif" : "Sistem kembali online", next === "MAINTENANCE" ? "Pengguna sekarang melihat halaman maintenance." : "Semua pengguna bisa memakai aplikasi lagi.");
       onChange?.();
     } catch (e: any) { toast("error", "Gagal mengubah status", e.message); }
     finally { setBusy(false); }

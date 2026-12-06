@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm";
 import { useEffect, useState } from "react";
 import { Ban, Copy, KeyRound, LogOut, Search, ShieldCheck, Trash2, UserCheck } from "lucide-react";
 import { Badge, Button, Card, Input, Modal, Skeleton } from "@/components/ui/primitives";
@@ -9,6 +10,7 @@ interface U { id: string; username: string; email: string | null; name: string; 
 
 export default function AdminUsers() {
   const toast = useToast();
+  const confirm = useConfirm();
   const [q, setQ] = useState("");
   const [users, setUsers] = useState<U[] | null>(null);
   const [detail, setDetail] = useState<any>(null);
@@ -20,12 +22,12 @@ export default function AdminUsers() {
     catch (e: any) { toast("error", "Gagal", e.message); }
   };
   const remove = async (u: U) => {
-    if (!confirm(`Hapus pengguna ${u.username} beserta seluruh datanya? Tindakan ini permanen.`)) return;
+    if (!(await confirm({ title: "Hapus pengguna ini?", description: <>Akun <b className="text-fg">{u.username}</b> beserta seluruh datanya akan dihapus permanen.</>, confirmLabel: "Hapus pengguna", tone: "danger", icon: "trash" }))) return;
     try { await api(`/api/admin/users/${u.id}`, { method: "DELETE" }); toast("success", "Pengguna dihapus"); setDetail(null); load(); } catch (e: any) { toast("error", "Gagal", e.message); }
   };
   const actions = (u: any) => (<>
                   <button title={u.status === "BLOCKED" ? "Aktifkan" : "Blokir"} onClick={() => patch(u, { status: u.status === "BLOCKED" ? "ACTIVE" : "BLOCKED" }, u.status === "BLOCKED" ? "Pengguna diaktifkan" : "Pengguna diblokir")} className="grid size-8 place-items-center rounded text-muted hover:bg-card-2 hover:text-fg">{u.status === "BLOCKED" ? <UserCheck className="size-4" /> : <Ban className="size-4" />}</button>
-                  <button title={u.role === "ADMIN" ? "Jadikan USER" : "Jadikan ADMIN"} onClick={() => confirm(`Ubah role ${u.username} menjadi ${u.role === "ADMIN" ? "USER" : "ADMIN"}?`) && patch(u, { role: u.role === "ADMIN" ? "USER" : "ADMIN" }, "Role diperbarui")} className="grid size-8 place-items-center rounded text-muted hover:bg-card-2 hover:text-fg"><ShieldCheck className="size-4" /></button>
+                  <button title={u.role === "ADMIN" ? "Jadikan USER" : "Jadikan ADMIN"} onClick={async () => (await confirm({ title: `Jadikan ${u.username} ${u.role === "ADMIN" ? "USER" : "ADMIN"}?`, description: u.role === "ADMIN" ? "Akses Admin Panel pengguna ini akan dicabut." : "Pengguna ini akan mendapat akses penuh ke Admin Panel.", confirmLabel: "Ubah role", tone: "warn", icon: "warning" })) && patch(u, { role: u.role === "ADMIN" ? "USER" : "ADMIN" }, "Role diperbarui")} className="grid size-8 place-items-center rounded text-muted hover:bg-card-2 hover:text-fg"><ShieldCheck className="size-4" /></button>
                   <button title="Buat tautan reset password" onClick={() => patch(u, { action: "reset-link" }, "")} className="grid size-8 place-items-center rounded text-muted hover:bg-card-2 hover:text-fg"><KeyRound className="size-4" /></button>
                   <button title="Cabut semua session" onClick={() => patch(u, { action: "revoke-sessions" }, "Session dicabut")} className="grid size-8 place-items-center rounded text-muted hover:bg-card-2 hover:text-fg"><LogOut className="size-4" /></button>
                   <button title="Hapus" onClick={() => remove(u)} className="grid size-8 place-items-center rounded text-muted hover:bg-card-2 hover:text-danger"><Trash2 className="size-4" /></button>

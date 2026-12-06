@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -50,8 +51,9 @@ type SidebarUser = { name: string; username: string; role: string };
 function ProfileCard({ user, onNavigate }: { user: SidebarUser; onNavigate?: () => void }) {
   const path = usePathname();
   const [busy, setBusy] = useState(false);
+  const confirm = useConfirm();
   const logout = async () => {
-    if (!confirm("Keluar dari akun ini?")) return;
+    if (!(await confirm({ title: "Keluar dari akun?", description: "Anda perlu masuk lagi untuk melanjutkan pekerjaan.", confirmLabel: "Keluar", icon: "logout" }))) return;
     setBusy(true);
     await api("/api/auth/logout", { method: "POST", json: {} }).catch(() => {});
     // navigasi penuh + replace: cache halaman login dibuang, Back tidak kembali ke sesi lama

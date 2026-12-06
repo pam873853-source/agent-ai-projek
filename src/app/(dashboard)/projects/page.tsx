@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Download, FolderKanban, Plus, Trash2, Upload } from "lucide-react";
@@ -11,6 +12,7 @@ interface P { id: string; name: string; description: string; source: string; cre
 
 export default function ProjectsPage() {
   const toast = useToast();
+  const confirm = useConfirm();
   const [list, setList] = useState<P[] | null>(null);
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ name: "", description: "" });
@@ -23,7 +25,7 @@ export default function ProjectsPage() {
     catch (err: any) { toast("error", "Gagal membuat proyek", err.message); } finally { setBusy(false); }
   };
   const remove = async (p: P) => {
-    if (!confirm(`Hapus proyek "${p.name}" beserta ${p.file_count} file?`)) return;
+    if (!(await confirm({ title: "Hapus proyek ini?", description: <>Proyek <b className="text-fg">{p.name}</b> beserta {p.file_count} file akan dihapus permanen.</>, confirmLabel: "Hapus proyek", tone: "danger", icon: "trash" }))) return;
     try { await api(`/api/projects/${p.id}`, { method: "DELETE" }); toast("success", "Proyek dihapus"); load(); } catch (err: any) { toast("error", "Gagal menghapus", err.message); }
   };
   const uploadZip = async (file: File) => {

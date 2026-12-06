@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Download, ExternalLink, Lock, RefreshCw, Search, Unplug, Upload } from "lucide-react";
@@ -15,6 +16,7 @@ interface Repo { id: number; fullName: string; name: string; private: boolean; u
 
 export default function GithubPage() {
   const toast = useToast();
+  const confirm = useConfirm();
   const [st, setSt] = useState<Status | null>(null);
   const [repos, setRepos] = useState<Repo[] | null>(null);
   const [page, setPage] = useState(1);
@@ -41,7 +43,7 @@ export default function GithubPage() {
   useEffect(() => { if (st?.account) loadRepos(1); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [st?.account?.login]);
 
   const disconnect = async () => {
-    if (!confirm("Putuskan akun GitHub? Token akses akan dihapus dari server.")) return;
+    if (!(await confirm({ title: "Putuskan akun GitHub?", description: "Token akses akan dihapus dari server. Repo dan proyek Anda tidak terhapus.", confirmLabel: "Putuskan", tone: "danger", icon: "warning" }))) return;
     try { await api("/api/github", { method: "DELETE" }); toast("success", "GitHub diputuskan"); setRepos(null); loadStatus(); } catch (e: any) { toast("error", "Gagal", e.message); }
   };
   const importRepo = async (r: Repo) => {

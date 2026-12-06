@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm";
 import { useEffect, useState } from "react";
 import { Database, Power, Wrench, WifiOff } from "lucide-react";
 import clsx from "clsx";
@@ -8,6 +9,7 @@ import { api } from "@/lib/client";
 
 export default function AdminSystem() {
   const toast = useToast();
+  const confirm = useConfirm();
   const [d, setD] = useState<any>(null);
   const [msg, setMsg] = useState("");
   const [landing, setLanding] = useState({ heroTitle: "", heroDescription: "", showOffice: true });
@@ -36,7 +38,7 @@ export default function AdminSystem() {
         <h2 className="font-semibold">Status sistem</h2>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {modes.map((m) => (
-            <button key={m.s} disabled={!!busy} onClick={() => d.status !== m.s && confirm(`Ubah status sistem menjadi ${m.s}?`) && patch({ status: m.s }, m.s, `Sistem sekarang ${m.s}`)}
+            <button key={m.s} disabled={!!busy} onClick={async () => d.status !== m.s && (await confirm({ title: `Ubah status sistem menjadi ${m.s}?`, description: m.s === "ONLINE" ? "Semua pengguna bisa kembali memakai aplikasi." : m.s === "MAINTENANCE" ? "Pengguna akan diarahkan ke halaman maintenance. Admin tetap bisa masuk." : "Sistem dimatikan untuk semua pengguna selain admin.", confirmLabel: `Ya, jadikan ${m.s}`, tone: m.s === "ONLINE" ? "default" : m.s === "MAINTENANCE" ? "warn" : "danger", icon: m.s === "MAINTENANCE" ? "maintenance" : "power" })) && patch({ status: m.s }, m.s, `Sistem sekarang ${m.s}`)}
               className={clsx("rounded-xl border p-4 text-left transition", d.status === m.s ? "border-fg bg-card-2" : "border-line hover:border-line-2")}>
               <m.icon className="size-5" /><p className="mt-3 font-mono text-xs font-semibold tracking-widest">{m.t}</p><p className="mt-1 text-xs text-muted">{m.desc}</p>
               {d.status === m.s && <Badge tone="solid" className="mt-3">AKTIF</Badge>}
@@ -77,7 +79,7 @@ export default function AdminSystem() {
         <div className="mt-4 flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" loading={busy === "s"} onClick={() => patch({ action: "cleanup-sessions" }, "s", "Session kedaluwarsa dibersihkan")}>Bersihkan session kedaluwarsa</Button>
           <Button size="sm" variant="secondary" loading={busy === "r"} onClick={() => patch({ action: "cleanup-rate-limits" }, "r", "Rate limit dibersihkan")}>Bersihkan rate limit</Button>
-          <Button size="sm" variant="danger" loading={busy === "t"} onClick={() => confirm("Tandai tugas yang macet (>5 menit) sebagai gagal?") && patch({ action: "reap-tasks" }, "t", "Tugas macet dihentikan")}>Hentikan tugas macet</Button>
+          <Button size="sm" variant="danger" loading={busy === "t"} onClick={async () => (await confirm({ title: "Hentikan tugas macet?", description: "Tugas yang berjalan lebih dari 5 menit akan ditandai gagal.", confirmLabel: "Hentikan", tone: "danger", icon: "warning" })) && patch({ action: "reap-tasks" }, "t", "Tugas macet dihentikan")}>Hentikan tugas macet</Button>
         </div>
       </Card>
     </div>

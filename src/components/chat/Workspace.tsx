@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -40,6 +41,7 @@ export function Workspace() {
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
+  const confirm = useConfirm();
   const [convs, setConvs] = useState<Conv[] | null>(null);
   const [convId, setConvId] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>([]);
@@ -98,7 +100,7 @@ export function Workspace() {
   const openConv = (id: string) => { abortRef.current?.abort(); convRef.current = id; setConvId(id); setShowList(false); router.replace(`/workspace?c=${id}`); loadConv(id); };
 
   const deleteConv = async (id: string) => {
-    if (!confirm("Hapus percakapan ini beserta seluruh pesannya?")) return;
+    if (!(await confirm({ title: "Hapus percakapan ini?", description: "Seluruh pesan di chat ini akan dihapus permanen dan tidak bisa dikembalikan.", confirmLabel: "Hapus chat", tone: "danger", icon: "trash" }))) return;
     try { await api(`/api/conversations/${id}`, { method: "DELETE" }); toast("success", "Percakapan dihapus"); if (id === convId) newChat(); loadConvs(); }
     catch (e: any) { toast("error", "Gagal menghapus", e.message); }
   };
